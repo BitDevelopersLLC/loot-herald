@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.png" alt="Loot Herald logo: a golden herald's horn rising from an open treasure chest" width="200"></p>
+
 # Loot Herald
 
 **Know when to roll Need.** Loot Herald is a free, open-source addon for
