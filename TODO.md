@@ -1,0 +1,33 @@
+# Loot Herald: TODO
+
+Format: `- [ ] **P#** title — context (added YYYY-MM-DD)`. `[~]` = in progress.
+P0 blocking, P1 next, P2 planned, P3 someday.
+
+## Bug
+- [ ] **P1** Verify the new item reading in game before tagging v0.2.0: decimal Hit (1.5%), Expertise, the healing+damage line, and whether the API reports Hit/Crit as ratings — checklist in docs/TESTING-IN-GAME.md §3 (added 2026-12-07)
+
+## Feature
+- [ ] **P2** Expertise caps — value drops by about half past the 6.5% soft cap and is worth nothing past 14%; currently uncapped (added 2026-12-07)
+- [ ] **P2** "Spell Piercing" stat (replaces Spell Penetration) — tooltip wording unknown; get an item's text with `/lh debug` (added 2026-12-07)
+- [ ] **P3** Dungeon vs raid hit caps — 5-player bosses (+2) need about 6% melee, raids 8%; could switch automatically by instance type (added 2026-12-07)
+- [ ] **P3** Subtlety dagger preference — Hemorrhage does 210% weapon damage with a dagger since Dec 7 tuning (added 2026-12-07)
+
+## Refactor
+
+## Docs
+- [ ] **P2** Re-check weights after the Dec 7 class tuning goes live and after raids open Dec 9 — confirm with Blizzard's hotfix page (added 2026-12-07)
+
+## Test
+- [ ] **P2** In-game regression pass after the data update — run `/lh selftest` and `/lh debug` on a caster and a melee character, following docs/TESTING-IN-GAME.md (added 2026-12-07)
+
+## Infra
+- [ ] **P2** Review and merge the open Dependabot PRs #1-#4 (checkout 7, setup-python 7, gh-actions-lua 13, action-gh-release 3) — run CI first (added 2026-12-07)
+- [ ] **P3** Pin a Lua linter (luacheck) and wire pre-commit hooks — Rule 3/6; the project has none yet (added 2026-12-07)
+- [ ] **P2** Set up CurseForge and Wago projects and packager upload (LAUNCH-CHECKLIST §4) (added 2026-12-07)
+
+## Open questions
+
+## Recently completed
+- 2026-12-07: Data review for WoW Forever 1.60.1 → v0.2.0 (parser fixes, Expertise/Haste, hit caps 8/17 with settings migration, weight updates).
+- 2026-12-07: Added TODO.md and JOURNAL.md (Rule 1 and Rule 2); earlier history carried over from ClaudeLog.md.
+- 2026-11-13: v0.1.0 committed and pushed to the public GitHub repo.

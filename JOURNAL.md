@@ -1,0 +1,83 @@
+# Loot Herald: Journal
+
+Append-only work log. Newest entry at the bottom. The last entry's **Last
+working intention** is where the next session picks up.
+
+Entries before 2026-12-07 were kept in `ClaudeLog.md`. That file is now frozen
+as history, and new entries go here.
+
+## 2026-11-13: v0.1.0 built, moved to bigweb, published to GitHub
+
+**What changed:**
+- Built the addon (first called "WoW Dungeon Drop", renamed to Loot Herald):
+  28 class/spec/role profiles, item reading (API plus tooltip), slot
+  comparison, armor and weapon rules, role picker, roll alerts, tooltip line,
+  settings, `/lh` commands, the "why" line, the group check, the BoE reminder,
+  hit cap awareness, and the opt-in Need announcement.
+- Maintenance system: game version watcher (`tools/check_game_version.py` plus
+  `game-watch.yml`), `/lh selftest`, `ns.DATA_REVIEWED_FOR`, Dependabot.
+- Moved the project from Dropbox/Windows to bigweb at
+  `/mnt/bigdata/projects/loot-herald`. Committed v0.1.0 and created the public
+  repo `BitDevelopersLLC/loot-herald`.
+
+**Why:** First release of the addon for WoW Forever (launched 2026-11-04).
+
+**Decisions made:** Name "Loot Herald" (trademark-checked), MIT license, public
+repo. bigweb is the only working copy. See `ClaudeLog.md` for details.
+
+**Tests run:** 893 Lua checks and 5 Python tests pass. Not yet tested in game.
+
+**Last working intention:** Link the addon into AddOns on the gaming PC and
+test it in game.
+
+## 2026-12-07: Data review for WoW Forever 1.60.1 → v0.2.0
+
+**What changed:**
+- Added `TODO.md` and `JOURNAL.md`. `ClaudeLog.md` is frozen; CLAUDE.md now points logging here.
+- Item reading (`Data/TooltipPatterns.lua`, `Core/ItemReader.lua`):
+  - Forever tooltips use decimal percents ("by 1.5%"). The old `(%d+)%%`
+    patterns missed them, so tooltip Hit/Crit/Dodge/Parry/Block were not read.
+  - Added Expertise and Haste, the legacy capitalised crit wordings, "Restores
+    +N mana", bare "N mana per 5 sec", "+N Block Value", and "spell damage and
+    healing by up to N".
+  - The "healing done by up to X and damage done by up to Y" line now yields
+    both values (new `stat2` pattern field).
+  - A percent read from the tooltip now beats the API value. Ratings convert at
+    10 per 1% (was 14).
+- Hit cap defaults changed from 9/16 to 8/17. New `ns.MigrateDB` with
+  `dbVersion`, called from ADDON_LOADED, moves saved settings still on the old
+  9/16 defaults.
+- `Data/Profiles.lua` weights updated (full list in CHANGELOG 0.2.0). Ret Paladin
+  now has an explicit `hitCapType = "melee"`, because SP 1.1 would otherwise
+  make it a caster for the hit cap.
+- Version bumped to 0.2.0 in the TOC; CHANGELOG entry added. TESTING-IN-GAME §3
+  has new checks.
+
+**Why:** The owner has used the addon in game and wants to release an updated
+version. The data dated from launch day (Nov 4). Since then Forever has shipped
+5 builds (up to 1.60.1.71309), hotfixes (Stamina 15 HP/point, Hunter nerfs,
+Balance rework, Prot Paladin Spell Power), and a new Expertise stat.
+
+**Decisions made:**
+- Sources: Blizzard's hotfix page (news 24315281) and the Dec 4-7 class tuning
+  forum post as primary. Method.gg, Wowhead Forever and Warcraft Tavern for stat
+  priorities; most say "WIP".
+  - Bear weights adopt Method's EP values.
+  - Hit caps 8/17 are community numbers; Blizzard hasn't published any.
+- Raid-boss caps chosen over dungeon (+2) caps, matching every guide. A
+  per-instance option is queued as P3.
+- The settings migration only changes saved caps that equal the old defaults.
+  A player who deliberately typed 9/16 will be moved too; accepted.
+- Expertise is weighted but has no cap logic yet (P2).
+- The Dec 7 tuning (Paladin, Rogue, Priest, Shaman, Druid) was not confirmed live
+  at review time. Weights only take its direction lightly; re-check is queued.
+
+**Tests run:** `bash tools/run-tests.sh`. Baseline 893 Lua + 5 Python passed;
+after the changes 990 Lua + 5 Python pass. Added tests for every new tooltip
+wording, the healing+damage split, the percent-vs-rating merge, the Expertise
+and Haste API keys, Forever weight invariants, and the migration. Nothing in
+this release has been tried in game yet.
+
+**Last working intention:** Owner approves the commit and push. Then test the
+v0.2.0 item reading in game (TODO P1), then tag `v0.2.0` and publish
+(CurseForge/Wago not set up yet; LAUNCH-CHECKLIST §4).

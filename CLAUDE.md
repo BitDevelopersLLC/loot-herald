@@ -42,9 +42,10 @@ gear for their chosen class role and alerts them to consider rolling Need.
   on a click. The group-chat Need announcement is opt-in.
 
 ## Owner's standing rules (carried over from the BitDevelopersLLC workspace)
-- **Log every change in `ClaudeLog.md`** using this format:
-  `## [YYYY-MM-DD]`, then `### Changes Made` and `### Notes`. Memory file edits
-  don't need a log entry.
+- **Log every session in `JOURNAL.md`** (append-only; What changed / Why /
+  Decisions made / Tests run / Last working intention). Track work in
+  `TODO.md` (categories plus P0-P3). `ClaudeLog.md` is frozen history from
+  before 2026-12-07. Memory file edits don't need a log entry.
 - **Commit, push or publish only with the owner's OK.** That covers GitHub,
   CurseForge and Wago. The GitHub account is `BitDevelopersLLC`. The repo is
   public because the owner explicitly approved open source.

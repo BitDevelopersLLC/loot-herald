@@ -1,5 +1,7 @@
 # ClaudeLog: Loot Herald
 
+> Frozen 2026-12-07. New entries go in `JOURNAL.md`.
+
 ## [2026-11-13]
 
 ### Changes Made
