@@ -45,7 +45,7 @@ It works for every class and role, for example:
   reminds you to Need only if you'll actually wear the item.
 - **Hit cap aware.** Hit past the cap is worth nothing. It adds up the Hit on
   your gear (plus any talent bonus you set) and stops valuing Hit you can't use.
-  `/lh hitcap 9 16 3` sets the melee cap, spell cap and talent bonus.
+  `/lh hitcap 8 17 3` sets the melee cap, spell cap and talent bonus.
 - **Tell your group why you rolled Need (optional, off by default).** When you
   roll Need on something Loot Herald called an Upgrade or About Equal, it
   posts one line in party, raid or instance chat. For example:

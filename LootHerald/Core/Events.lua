@@ -97,7 +97,7 @@ function handlers.ADDON_LOADED(name)
     if name ~= ADDON_NAME then return end
     LootHeraldDB = LootHeraldDB or {}
     LootHeraldCharDB = LootHeraldCharDB or {}
-    ns.db = ns.ApplyDefaults(LootHeraldDB, ns.defaults)
+    ns.db = ns.MigrateDB(ns.ApplyDefaults(LootHeraldDB, ns.defaults))
     ns.char = ns.ApplyDefaults(LootHeraldCharDB, ns.charDefaults)
     ns.Options.Create()
     ns.Tooltip.Init()

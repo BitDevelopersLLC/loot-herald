@@ -33,10 +33,12 @@ ns.defaults = {
     groupCheck = true,        -- "also good for: <party member>"
     bindWarning = true,       -- Bind on Equip reminder
     hitCap = true,            -- hit past the cap is worth nothing
-    -- Hit caps in %. UNVERIFIED for WoW Forever's merged Hit stat: these are the
-    -- Vanilla raid-boss values. Change with /lh hitcap <melee> <spell> [bonus].
-    hitCapMelee = 9,
-    hitCapSpell = 16,
+    -- Hit caps in % against raid bosses (level +3) for WoW Forever's merged Hit
+    -- stat, per community guides and the in-game Skills tab (Blizzard hasn't
+    -- published them). Vanilla was 9/16. 5-player dungeon bosses (+2) need less
+    -- (about 6% melee). Change with /lh hitcap <melee> <spell> [bonus].
+    hitCapMelee = 8,
+    hitCapSpell = 17,
     hitBonus = 0,             -- hit from talents/racials that gear doesn't show
     welcomed = false,
 }
@@ -50,6 +52,24 @@ ns.charDefaults = {
     lastAssigned = nil,
     history = {},
 }
+
+-- Saved-settings format version. Bump it and add a step to MigrateDB when a
+-- default that players may already have saved changes meaning.
+ns.DB_VERSION = 2
+
+-- Upgrade saved settings from older versions of the addon. ApplyDefaults only
+-- fills in missing keys, so a changed default never reaches existing players
+-- without this. Values the player set themselves are left alone.
+function ns.MigrateDB(db)
+    local version = db.dbVersion or 1
+    if version < 2 then
+        -- 0.2.0: hit caps changed from the Vanilla 9/16 to Forever's 8/17.
+        if db.hitCapMelee == 9 then db.hitCapMelee = 8 end
+        if db.hitCapSpell == 16 then db.hitCapSpell = 17 end
+    end
+    db.dbVersion = ns.DB_VERSION
+    return db
+end
 
 function ns.ApplyDefaults(target, defaults)
     for k, v in pairs(defaults) do

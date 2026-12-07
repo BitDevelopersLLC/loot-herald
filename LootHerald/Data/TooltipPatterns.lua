@@ -8,6 +8,12 @@
 -- Each entry: pattern (Lua pattern, first capture = number), stat, and
 --   equip = true   only match lines that start with "Equip:"
 --   school = true  first capture is a school name, second is the number
+--   stat2          a second stat read from the second capture (one line that
+--                  carries two bonuses, e.g. healing and damage)
+--
+-- WoW Forever shows percent stats with one decimal ("by 1.5%"), so percent
+-- captures use ([%d%.]+). Some items still use older capitalised wording
+-- ("Critical Strike with Spells"), so those letters are matched either way.
 --
 -- If WoW Forever words a bonus differently, fix it here. `/lh debug <item>`
 -- prints every tooltip line and what was read from it.
@@ -21,6 +27,9 @@ ns.SCHOOL_STATS = {
 ns.TooltipPatterns = {
     -- Spell power family
     { pattern = "Increases damage and healing done by magical spells and effects by up to (%d+)", stat = "SP", equip = true },
+    { pattern = "Increases spell damage and healing by up to (%d+)", stat = "SP", equip = true },
+    -- Forever healing gear: "healing done by up to 42 and damage done by up to 14 ..."
+    { pattern = "Increases healing done by up to (%d+) and damage done by up to (%d+)", stat = "HEAL", stat2 = "SPDMG", equip = true },
     { pattern = "Increases healing done by spells and effects by up to (%d+)", stat = "HEAL", equip = true },
     { pattern = "Increases healing done by up to (%d+)", stat = "HEAL", equip = true },
     { pattern = "Increases damage done by magical spells and effects by up to (%d+)", stat = "SPDMG", equip = true },
@@ -31,17 +40,22 @@ ns.TooltipPatterns = {
     { pattern = "^%+(%d+) (%a+) Spell Damage", school = true, swap = true },
 
     -- Hit / crit (merged in WoW Forever: one Hit stat, one Crit stat)
-    { pattern = "Improves your chance to hit with spells by (%d+)%%", stat = "HIT", equip = true },
-    { pattern = "Improves your chance to hit by (%d+)%%", stat = "HIT", equip = true },
-    { pattern = "Improves your chance to get a critical strike with spells by (%d+)%%", stat = "CRIT", equip = true },
-    { pattern = "Improves your chance to get a critical strike by (%d+)%%", stat = "CRIT", equip = true },
-    { pattern = "^%+(%d+)%% Hit", stat = "HIT" },
-    { pattern = "^%+(%d+)%% Critical Strike", stat = "CRIT" },
+    -- One pattern each covers "by 2.0%", "with spells by 1%" and
+    -- "with Melee and Ranged attacks by 1.0%".
+    { pattern = "Improves your chance to hit[%a ]* by ([%d%.]+)%%", stat = "HIT", equip = true },
+    { pattern = "Improves your chance to get a [Cc]ritical [Ss]trike[%a ]* by ([%d%.]+)%%", stat = "CRIT", equip = true },
+    { pattern = "^%+([%d%.]+)%% Hit", stat = "HIT" },
+    { pattern = "^%+([%d%.]+)%% Critical Strike", stat = "CRIT" },
+
+    -- Expertise (new in WoW Forever): "Reduces chance to be Dodged or Parried by 1.0%"
+    -- and the set-bonus form "...for your attacks to be dodged or parried by 2%".
+    { pattern = "to be [Dd]odged or [Pp]arried by ([%d%.]+)%%", stat = "EXPERTISE", equip = true },
 
     -- Regeneration
-    { pattern = "Restores (%d+) mana per 5 sec", stat = "MP5", equip = true },
-    { pattern = "Restores (%d+) health per 5 sec", stat = "HP5", equip = true },
+    { pattern = "Restores %+?(%d+) mana per 5 sec", stat = "MP5", equip = true },
+    { pattern = "Restores %+?(%d+) health per 5 sec", stat = "HP5", equip = true },
     { pattern = "^%+(%d+) [Mm]ana every 5 [Ss]ec", stat = "MP5" },
+    { pattern = "^%+?(%d+) [Mm]ana per 5 [Ss]ec", stat = "MP5" },
 
     -- Attack power
     { pattern = "%+(%d+) ranged Attack Power", stat = "RAP", equip = true },
@@ -54,14 +68,15 @@ ns.TooltipPatterns = {
     { pattern = "Increased Defense %+(%d+)", stat = "DEF", equip = true },
     { pattern = "Increases defense rating by (%d+)", stat = "DEF", equip = true },
     { pattern = "^%+(%d+) Defense", stat = "DEF" },
-    { pattern = "Increases your chance to dodge an attack by (%d+)%%", stat = "DODGE", equip = true },
-    { pattern = "Increases your chance to parry an attack by (%d+)%%", stat = "PARRY", equip = true },
-    { pattern = "Increases your chance to block attacks with a shield by (%d+)%%", stat = "BLOCK", equip = true },
+    { pattern = "Increases your chance to [Dd]odge an attack by ([%d%.]+)%%", stat = "DODGE", equip = true },
+    { pattern = "Increases your chance to [Pp]arry an attack by ([%d%.]+)%%", stat = "PARRY", equip = true },
+    { pattern = "Increases your chance to [Bb]lock attacks with a shield by ([%d%.]+)%%", stat = "BLOCK", equip = true },
     { pattern = "Increases the block value of your shield by (%d+)", stat = "BLOCKVALUE", equip = true },
 
     -- Base lines on the item itself (not "Equip:")
     { pattern = "^(%d+) Armor$", stat = "ARMOR" },
     { pattern = "^(%d+) Block$", stat = "BLOCKVALUE" },
+    { pattern = "^%+(%d+) Block Value$", stat = "BLOCKVALUE" },
     { pattern = "%(([%d%.]+) damage per second%)", stat = "DPS" },
     { pattern = "^%+(%d+) Strength$", stat = "STR" },
     { pattern = "^%+(%d+) Agility$", stat = "AGI" },

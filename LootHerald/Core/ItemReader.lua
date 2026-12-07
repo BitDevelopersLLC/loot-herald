@@ -41,13 +41,18 @@ IR.API_STAT_MAP = {
     ITEM_MOD_BLOCK_RATING_SHORT = "BLOCK",
     ITEM_MOD_BLOCK_VALUE_SHORT = "BLOCKVALUE",
     ITEM_MOD_DAMAGE_PER_SECOND_SHORT = "DPS",
+    -- New in WoW Forever. Standard Mainline keys; confirm with /lh selftest.
+    ITEM_MOD_EXPERTISE_RATING_SHORT = "EXPERTISE",
+    ITEM_MOD_HASTE_RATING_SHORT = "HASTE",
 }
 
--- Stats we weight per 1%. If the API ever reports them as ratings (values far
--- above what a Vanilla item gives), they are converted with RATING_PER_PERCENT.
--- UNVERIFIED for WoW Forever: check with /lh debug and adjust if needed.
-IR.PERCENT_STATS = { HIT = true, CRIT = true, DODGE = true, PARRY = true, BLOCK = true }
-IR.RATING_PER_PERCENT = 14
+-- Stats we weight per 1%. WoW Forever tooltips show them as percents with one
+-- decimal ("by 1.5%"), and community guides report 10 rating = 1% underneath.
+-- So: the tooltip's percent wins whenever it was read (see Merge), and an API
+-- value too big to be a percent is converted with RATING_PER_PERCENT.
+-- The API side is UNVERIFIED in game: check with /lh debug.
+IR.PERCENT_STATS = { HIT = true, CRIT = true, DODGE = true, PARRY = true, BLOCK = true, EXPERTISE = true, HASTE = true }
+IR.RATING_PER_PERCENT = 10
 IR.MAX_PLAUSIBLE_PERCENT = 5
 
 -- A family is skipped in the tooltip pass if the API reported any member of it.
@@ -102,6 +107,8 @@ function IR.ParseTooltipLines(lines)
                             end
                             if stat and value then
                                 stats[stat] = (stats[stat] or 0) + value
+                                local value2 = p.stat2 and tonumber(b)
+                                if value2 then stats[p.stat2] = (stats[p.stat2] or 0) + value2 end
                                 matched = stat
                                 break
                             end
@@ -125,7 +132,7 @@ end
 function IR.LooksLikeMissedStat(line)
     if type(line) ~= "string" or not line:find("^Equip: ") then return false end
     return line:find("by up to %d") ~= nil
-        or line:find("by %d+%%?%.?$") ~= nil
+        or line:find("by [%d%.]+%%?%.?$") ~= nil
         or line:find("^Equip: %+%d") ~= nil
         or line:find("rating by %d") ~= nil
 end
@@ -150,7 +157,12 @@ function IR.Merge(apiStats, tipStats, equipLoc)
     end
     for stat, value in pairs(tipStats or {}) do
         local fam = IR.FAMILY[stat]
-        if stats[stat] == nil and not (fam and families[fam]) then
+        if IR.PERCENT_STATS[stat] and stats[stat] ~= nil then
+            -- The tooltip states the percent outright, so it beats an API
+            -- number that may be a rating (a 0.5% item could read as "5").
+            stats[stat] = value
+            sources[stat] = "tooltip (percent)"
+        elseif stats[stat] == nil and not (fam and families[fam]) then
             stats[stat] = value
             sources[stat] = "tooltip"
         end

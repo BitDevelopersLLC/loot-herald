@@ -20,7 +20,10 @@ tells us whether a fallback is needed.
 Shift-click items into `/lh debug [item]` and check:
 - [ ] Plain stats (+Stamina, +Intellect, Armor) appear under **Raw API stats**.
 - [ ] Healing/spell damage gear: is the bonus in the API stats, or only read from the tooltip? Either works. Note which.
-- [ ] Hit/crit gear: is the value `1` (percent) or a bigger rating number? If it's a rating, check that the converted % looks right. Adjust `RATING_PER_PERCENT` in ItemReader.lua.
+- [ ] Hit/crit gear: is the value `1` (percent) or a bigger rating number? If it's a rating, check that the converted % looks right. Adjust `RATING_PER_PERCENT` in ItemReader.lua (now 10, from community guides). When the tooltip was read, its percent wins, so the source should say "tooltip (percent)".
+- [ ] Expertise gear (for example Edgemaster's Handguards, "Reduces chance to be Dodged or Parried by 1.0%"): EXPERTISE reads as 1. Note the raw API key and value.
+- [ ] A decimal Hit item (for example Truestrike Shoulders, 1.5%): HIT reads as 1.5, not 1 or 15.
+- [ ] A healer item with "healing done by up to X and damage done by up to Y": HEAL = X and SPDMG = Y.
 - [ ] Is anything counted twice? The total should match what you'd add up by hand.
 - [ ] Weapons: DPS is read, and a bow or wand shows as RDPS.
 - [ ] "Use:" trinkets show as "special (not scored)".

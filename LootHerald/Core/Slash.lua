@@ -111,7 +111,7 @@ local function SetWeight(args)
         return
     end
     if not ns.STAT_LABELS[stat] then
-        ns.Print("Unknown stat %s. Known: STR AGI STA INT SPI ARMOR AP RAP SP HEAL SPDMG SPFIRE SPFROST SPSHADOW SPARCANE SPNATURE SPHOLY MP5 HP5 HIT CRIT DEF DODGE PARRY BLOCK BLOCKVALUE DPS RDPS", stat)
+        ns.Print("Unknown stat %s. Known: STR AGI STA INT SPI ARMOR AP RAP SP HEAL SPDMG SPFIRE SPFROST SPSHADOW SPARCANE SPNATURE SPHOLY MP5 HP5 HIT CRIT DEF DODGE PARRY BLOCK BLOCKVALUE EXPERTISE HASTE DPS RDPS", stat)
         return
     end
     local n = tonumber(value)
@@ -186,7 +186,7 @@ SlashCmdList.LOOTHERALD = function(msg)
         if tonumber(bonus) then ns.db.hitBonus = tonumber(bonus) end
         ns.Print("Hit cap %s: melee/ranged %.1f%%, spell %.1f%%, bonus from talents %.1f%%. Your gear + bonus: %.1f%%.",
             ns.db.hitCap and "ON" or "OFF", ns.db.hitCapMelee, ns.db.hitCapSpell, ns.db.hitBonus, ns.Compare.EquippedHit())
-        print("  Usage: /lh hitcap <melee> <spell> [talent bonus]   e.g. /lh hitcap 9 16 3")
+        print("  Usage: /lh hitcap <melee> <spell> [talent bonus]   e.g. /lh hitcap 8 17 3")
     elseif cmd == "weights" then
         PrintWeights()
     elseif cmd == "weight" then

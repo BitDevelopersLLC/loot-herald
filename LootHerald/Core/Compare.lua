@@ -114,8 +114,8 @@ end
 function Compare.HitCapFor(profile)
     local db = ns.db
     if not db or not db.hitCap or not profile then return false end
-    if profile.hitCapType == "spell" then return db.hitCapSpell or 16 end
-    return db.hitCapMelee or 9
+    if profile.hitCapType == "spell" then return db.hitCapSpell or 17 end
+    return db.hitCapMelee or 8
 end
 
 -- Total Hit % from everything equipped, plus the player's manual bonus.

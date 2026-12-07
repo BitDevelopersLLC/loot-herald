@@ -159,8 +159,8 @@ do
     eq(s.HEAL, nil, "tooltip healing skipped when API reported spell family")
     eq(s.STA, 5, "stamina not doubled")
     eq(s.MP5, 3, "tooltip mp5 added")
-    local r = ns.ItemReader.Merge({ ITEM_MOD_HIT_RATING_SHORT = 28 }, {})
-    near(r.HIT, 2, "hit rating converted to percent")
+    local r = ns.ItemReader.Merge({ ITEM_MOD_HIT_RATING_SHORT = 20 }, {})
+    near(r.HIT, 2, "hit rating converted to percent (10 rating = 1%)")
     local p = ns.ItemReader.Merge({ ITEM_MOD_HIT_RATING_SHORT = 1 }, {})
     eq(p.HIT, 1, "small hit value treated as percent")
     local g = ns.ItemReader.Merge({ ITEM_MOD_DAMAGE_PER_SECOND_SHORT = 30 }, {}, "INVTYPE_RANGED")
@@ -363,21 +363,22 @@ end
 
 do -- Hit cap in a real comparison
     reset("ROGUE", "Rogue")
-    EQUIPPED[1] = item("hitHead", "INVTYPE_HEAD", ARMOR, 2, { ITEM_MOD_HIT_RATING_SHORT = 4 })
+    EQUIPPED[1] = item("hitHead", "INVTYPE_HEAD", ARMOR, 2, { ITEM_MOD_HIT_RATING_SHORT = 3 })
     EQUIPPED[5] = item("hitChest", "INVTYPE_CHEST", ARMOR, 2, { ITEM_MOD_HIT_RATING_SHORT = 4 })
     EQUIPPED[11] = item("agiRing1", "INVTYPE_FINGER", ARMOR, 0, { ITEM_MOD_AGILITY_SHORT = 10 })
     EQUIPPED[12] = item("agiRing2", "INVTYPE_FINGER", ARMOR, 0, { ITEM_MOD_AGILITY_SHORT = 10 })
     local hitRing = item("hitRing", "INVTYPE_FINGER", ARMOR, 0, { ITEM_MOD_HIT_RATING_SHORT = 3 })
     local capped = evaluate(hitRing, "ROGUE_COMBAT")
-    eq(capped.hitCapped, true, "rogue at 8% hit: ring's hit is capped")
+    eq(capped.hitCapped, true, "rogue at 7% hit: ring's hit is capped")
     near(capped.newScore, 17, "only 1% hit counts (17 per %)")
     ns.db.hitCap = false
     local uncapped = evaluate(hitRing, "ROGUE_COMBAT")
     near(uncapped.newScore, 51, "cap off: all 3% count")
     ns.db.hitCap = true
-    eq(ns.Compare.EquippedHit(), 8, "equipped hit adds up")
-    eq(ns.Compare.HitCapFor(ns.Role.FindProfile("MAGE", "MAGE_FIRE")), 16, "casters use the spell cap")
-    eq(ns.Compare.HitCapFor(ns.Role.FindProfile("ROGUE", "ROGUE_COMBAT")), 9, "melee use the melee cap")
+    eq(ns.Compare.EquippedHit(), 7, "equipped hit adds up")
+    eq(ns.Compare.HitCapFor(ns.Role.FindProfile("MAGE", "MAGE_FIRE")), 17, "casters use the Forever spell cap")
+    eq(ns.Compare.HitCapFor(ns.Role.FindProfile("ROGUE", "ROGUE_COMBAT")), 8, "melee use the Forever melee cap")
+    eq(ns.Compare.HitCapFor(ns.Role.FindProfile("PALADIN", "PALADIN_RET")), 8, "Ret (Spell Power heavy) still uses the melee cap")
 end
 
 do -- Group check (who else wants it)
@@ -444,6 +445,92 @@ do -- Maintenance helpers
     local _, _, unknown = ns.ItemReader.Merge({ ITEM_MOD_STAMINA_SHORT = 5, ITEM_MOD_NEW_THING_SHORT = 7 }, {})
     eq(#unknown, 1, "merge reports unknown API stat keys")
     eq(unknown[1], "ITEM_MOD_NEW_THING_SHORT", "unknown key name")
+end
+
+-- ---------------------------------------------------------------------------
+-- WoW Forever data review (2026-12-07): tooltip wording, new stats, settings
+-- ---------------------------------------------------------------------------
+do
+    local P = ns.ItemReader.ParseTooltipLines
+    local f = P({
+        "Equip: Improves your chance to hit by 1.5%.",
+        "Equip: Improves your chance to get a critical strike by 1.0%.",
+        "Equip: Increases your chance to Dodge an attack by 1.5%.",
+        "Equip: Reduces chance to be Dodged or Parried by 1.0%.",
+        "Equip: Restores +7 mana per 5 sec.",
+    })
+    near(f.HIT, 1.5, "forever: decimal hit percent")
+    near(f.CRIT, 1.0, "forever: decimal crit percent")
+    near(f.DODGE, 1.5, "forever: capitalised Dodge with decimal")
+    near(f.EXPERTISE, 1.0, "forever: expertise line")
+    eq(f.MP5, 7, "forever: 'Restores +7 mana per 5 sec'")
+
+    near(P({ "Equip: Improves your chance to get a Critical Strike with Melee and Ranged attacks by 1.0%." }).CRIT, 1,
+        "forever: legacy melee/ranged crit wording")
+    near(P({ "Equip: Improves your chance to get a Critical Strike with Spells by 1.0%." }).CRIT, 1,
+        "forever: legacy spell crit wording")
+    near(P({ "Equip: Improves your chance to hit with spells by 1%." }).HIT, 1, "forever: legacy spell hit wording")
+    near(P({ "(2) Set: Reduces the chance for your attacks to be dodged or parried by 2%." }).EXPERTISE or 0, 0,
+        "forever: set-bonus expertise ignored (set bonuses aren't scored)")
+    near(P({ "Equip: Reduces the chance for your attacks to be dodged or parried by 2%." }).EXPERTISE, 2,
+        "forever: long expertise wording")
+    eq(P({ "6 mana per 5 sec." }).MP5, 6, "forever: bare mana per 5 line")
+    eq(P({ "+30 Block Value" }).BLOCKVALUE, 30, "forever: +N Block Value line")
+    eq(P({ "Equip: Increases spell damage and healing by up to 18." }).SP, 18, "forever: short spell power wording")
+
+    local h = P({ "Equip: Increases healing done by up to 42 and damage done by up to 14 for all magical spells and effects." })
+    eq(h.HEAL, 42, "forever: healing part of a healing+damage line")
+    eq(h.SPDMG, 14, "forever: damage part of a healing+damage line")
+
+    -- Healing gear: worth 42 to a healer, 14 to a caster.
+    local resto = ns.Role.FindProfile("DRUID", "DRUID_RESTO").weights
+    local fire = ns.Role.FindProfile("MAGE", "MAGE_FIRE").weights
+    near(ns.Scoring.Score(h, resto), 42, "healer values the healing part")
+    near(ns.Scoring.Score(h, fire), 14, "caster values the damage part")
+
+    -- Percent from the tooltip beats an API number that may be a rating.
+    local m, src = ns.ItemReader.Merge({ ITEM_MOD_HIT_RATING_SHORT = 5 }, { HIT = 0.5 })
+    near(m.HIT, 0.5, "tooltip percent beats ambiguous API value")
+    eq(src.HIT, "tooltip (percent)", "source says tooltip percent")
+    local e = ns.ItemReader.Merge({ ITEM_MOD_EXPERTISE_RATING_SHORT = 10, ITEM_MOD_HASTE_RATING_SHORT = 20 }, {})
+    near(e.EXPERTISE, 1, "API expertise rating maps and converts")
+    near(e.HASTE, 2, "API haste rating maps and converts")
+
+    eq(ns.ItemReader.LooksLikeMissedStat("Equip: Improves something new by 1.5%."), true, "missed stat: decimal percent")
+
+    -- Weights reflect Forever changes.
+    local cat = ns.Role.FindProfile("DRUID", "DRUID_FERAL_CAT").weights
+    check((cat.DPS or 0) > 0, "forever: feral cat values weapon DPS")
+    check((ns.Role.FindProfile("DRUID", "DRUID_FERAL_BEAR").weights.DPS or 0) > 0, "forever: bear values weapon DPS")
+    local ret = ns.Role.FindProfile("PALADIN", "PALADIN_RET").weights
+    check(ret.SP >= ret.STR, "forever: Ret values Spell Power at least as much as Strength")
+    check(ret.SPDMG > 0, "forever: Ret values damage-only spell gear")
+    check(ns.Role.FindProfile("PALADIN", "PALADIN_PROT").weights.SP >= 0.8, "forever: Prot Paladin values Spell Power")
+    local enh = ns.Role.FindProfile("SHAMAN", "SHAMAN_ENH").weights
+    check(enh.STR > enh.AGI, "forever: Enhancement values Strength over Agility")
+    for _, list in pairs(ns.Profiles) do
+        for _, p in ipairs(list) do
+            if p.role ~= "HEALER" and p.weights.HIT and p.weights.HIT >= 10 and p.hitCapType == "melee" and p.weights.DPS and p.weights.DPS >= 5 then
+                check((p.weights.EXPERTISE or 0) > 0, "forever: melee profile values expertise: " .. p.key)
+            end
+        end
+    end
+    eq(ns.STAT_SHORT.EXPERTISE, "Expertise", "expertise short label")
+    eq(ns.PERCENT_STAT.EXPERTISE, true, "expertise shown as percent")
+
+    -- Saved-settings migration.
+    local old = ns.MigrateDB({ hitCapMelee = 9, hitCapSpell = 16 })
+    eq(old.hitCapMelee, 8, "migrate: old default melee cap updated")
+    eq(old.hitCapSpell, 17, "migrate: old default spell cap updated")
+    eq(old.dbVersion, ns.DB_VERSION, "migrate: version recorded")
+    local custom = ns.MigrateDB({ hitCapMelee = 6, hitCapSpell = 11 })
+    eq(custom.hitCapMelee, 6, "migrate: player's own melee cap kept")
+    eq(custom.hitCapSpell, 11, "migrate: player's own spell cap kept")
+    local again = ns.MigrateDB({ hitCapMelee = 9, hitCapSpell = 16, dbVersion = 2 })
+    eq(again.hitCapMelee, 9, "migrate: runs once (already-migrated 9 kept)")
+    local fresh = ns.MigrateDB(ns.ApplyDefaults({}, ns.defaults))
+    eq(fresh.hitCapMelee, 8, "fresh install: melee cap 8")
+    eq(fresh.hitCapSpell, 17, "fresh install: spell cap 17")
 end
 
 print(string.format("\n%d passed, %d failed", passed, failed))
