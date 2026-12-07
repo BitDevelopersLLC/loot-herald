@@ -23,11 +23,14 @@ P0 blocking, P1 next, P2 planned, P3 someday.
 ## Infra
 - [ ] **P2** Review and merge the open Dependabot PRs #1-#4 (checkout 7, setup-python 7, gh-actions-lua 13, action-gh-release 3) — run CI first (added 2026-12-07)
 - [ ] **P3** Pin a Lua linter (luacheck) and wire pre-commit hooks — Rule 3/6; the project has none yet (added 2026-12-07)
-- [ ] **P2** Set up CurseForge and Wago projects and packager upload (LAUNCH-CHECKLIST §4) (added 2026-12-07)
+- [ ] **P1** CurseForge go-live — owner creates the project and sets the CF_API_KEY secret; add `## X-Curse-Project-ID` to the TOC; set AUTO_RELEASE=true after the in-game check (LAUNCH-CHECKLIST §4) (added 2026-12-07)
+- [ ] **P2** Check the first weekly review run on 2026-12-09 (routine trig_01Lyq1NhfvEySubwYePxVrGC) — did it open a PR or log to the issue correctly? (added 2026-12-07)
+- [ ] **P3** Wago Addons project + WAGO_API_TOKEN secret (added 2026-12-07)
 
 ## Open questions
 
 ## Recently completed
+- 2026-12-07: CurseForge release pipeline (packager v2.7.0, .pkgmeta, AUTO_RELEASE gate) and weekly review routine created.
 - 2026-12-07: Data review for WoW Forever 1.60.1 → v0.2.0 (parser fixes, Expertise/Haste, hit caps 8/17 with settings migration, weight updates).
 - 2026-12-07: Added TODO.md and JOURNAL.md (Rule 1 and Rule 2); earlier history carried over from ClaudeLog.md.
 - 2026-11-13: v0.1.0 committed and pushed to the public GitHub repo.

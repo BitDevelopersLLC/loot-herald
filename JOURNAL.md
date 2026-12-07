@@ -81,3 +81,39 @@ this release has been tried in game yet.
 **Last working intention:** Owner approves the commit and push. Then test the
 v0.2.0 item reading in game (TODO P1), then tag `v0.2.0` and publish
 (CurseForge/Wago not set up yet; LAUNCH-CHECKLIST §4).
+
+## 2026-12-07: CurseForge release pipeline and weekly review agent
+
+**What changed:**
+- `ci.yml` release job now uses BigWigsMods/packager v2.7.0. `.pkgmeta` packages
+  only the `LootHerald/` folder (plus README, LICENSE, CHANGELOG).
+- A push to `main` with a new `## Version` tags and publishes (GitHub release
+  plus CurseForge). It's gated by the repo variable `AUTO_RELEASE` (not set yet).
+- `docs/WEEKLY-REVIEW.md` describes the weekly process. LAUNCH-CHECKLIST §4 and
+  MAINTENANCE.md are updated.
+- Created a claude.ai routine "Loot Herald weekly data review"
+  (trig_01Lyq1NhfvEySubwYePxVrGC). It runs Wednesdays at 14:00 UTC (6am PST),
+  on Sonnet 5.5, with no connectors. It follows WEEKLY-REVIEW.md and only opens
+  PRs or comments on the "Weekly review log" issue.
+
+**Why:** The owner wants to publish on CurseForge and have Claude review the
+data weekly, with updates flowing to CurseForge.
+
+**Decisions made:**
+- Merging a PR is the owner's release approval. The agent can never merge, tag
+  or publish, which keeps the project rule "publish only with the owner's OK".
+- Packager pinned to v2.7.0, because the floating v2 tag predates correct
+  Forever game-version mapping. Dependabot will propose bumps.
+- AUTO_RELEASE stays off until the in-game check of v0.2.0 and the CurseForge
+  setup are done.
+- A local dry run of the packager was not done (running the downloaded script
+  was blocked). Its source was read instead; the first real CI release will
+  confirm it.
+
+**Tests run:** 990 Lua + 5 Python pass. Workflow YAML parses. The release job
+hasn't run yet (it's gated).
+
+**Last working intention:** Owner steps: create the CurseForge project, then I
+add `## X-Curse-Project-ID` to the TOC. The owner sets the `CF_API_KEY` secret,
+does the in-game check of v0.2.0, then sets `AUTO_RELEASE=true` and pushes, and
+v0.2.0 publishes. Check the first weekly run on 2026-12-09.
