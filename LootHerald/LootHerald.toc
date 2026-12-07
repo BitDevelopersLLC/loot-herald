@@ -9,6 +9,7 @@
 ## Category: Loot
 ## X-License: MIT
 ## X-Website: https://github.com/BitDevelopersLLC/loot-herald
+## X-Curse-Project-ID: 1859943
 
 Core\Init.lua
 

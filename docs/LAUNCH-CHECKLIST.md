@@ -25,8 +25,8 @@ addon that hasn't run in the live game.
 
 ## 4. Publish
 The release pipeline is in `.github/workflows/ci.yml` and `.pkgmeta` (BigWigsMods/packager v2.7.0, which uploads interface 16001 under CurseForge's WoW Forever game version).
-- [ ] **CurseForge project** (owner, in the browser): create the project at https://authors.curseforge.com, game World of Warcraft, flavor **WoW Forever**, MIT license, category Loot / Bags & Inventory. New projects wait for CurseForge moderation.
-- [ ] Add `## X-Curse-Project-ID: <id>` to `LootHerald/LootHerald.toc` (the numeric Project ID from the project page).
+- [x] **CurseForge project** (owner, in the browser; created 2026-12-07, Project ID 1859943, slug `loot-herald`): create the project at https://authors.curseforge.com, game World of Warcraft, flavor **WoW Forever**, MIT license, category Loot / Bags & Inventory. New projects wait for CurseForge moderation.
+- [x] Add `## X-Curse-Project-ID: <id>` to `LootHerald/LootHerald.toc` (the numeric Project ID from the project page).
 - [ ] **API token** (owner): create one at https://authors.curseforge.com/account/api-tokens, then store it as a repo secret without pasting it anywhere else: `gh secret set CF_API_KEY -R BitDevelopersLLC/loot-herald` (it prompts for the value).
 - [ ] Turn on automatic releases: `gh variable set AUTO_RELEASE -b true -R BitDevelopersLLC/loot-herald`. From then on, every push to `main` that bumps `## Version` tags `v<version>`, creates the GitHub release and uploads to CurseForge. Pushing a `v*` tag by hand does the same.
 - [ ] **Wago Addons** (optional): create the project, add `## X-Wago-ID: <id>` and a `WAGO_API_TOKEN` secret. The same packager uploads there.

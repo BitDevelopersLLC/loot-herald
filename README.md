@@ -69,6 +69,12 @@ It works for every class and role, for example:
 
 ## Install
 
+**Easiest:** install it from
+[CurseForge](https://www.curseforge.com/wow/addons/loot-herald) with the
+CurseForge app (or another addon manager such as WowUp). Updates then arrive
+automatically.
+
+**By hand:**
 1. Download the latest release zip (or clone this repo).
 2. Copy the **`LootHerald`** folder (the one containing `LootHerald.toc`) into:
    `World of Warcraft\_forever_\Interface\AddOns\`
