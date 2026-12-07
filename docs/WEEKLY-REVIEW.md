@@ -31,6 +31,11 @@ Look for changes that affect:
 - which classes can use armor types, weapons, shields or relics (`Data/ClassRules.lua`)
 - new stats, new classes or specs, a new interface number
 
+CurseForge's moderation policy ("Fair Play") forbids re-uploads without
+changes and "minimal and/or nonfunctional changes" made to look active. Never
+bump the version just to publish something; a release must carry a real data
+or code change that players would notice.
+
 **If nothing relevant changed:** don't open a PR. Add one comment to the
 "Weekly review log" issue (create it, labelled `weekly-review`, if missing)
 saying what you checked, with source links, and stop.
