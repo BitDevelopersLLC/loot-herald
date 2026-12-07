@@ -1,0 +1,22 @@
+# Packaging rules for BigWigsMods/packager (used by .github/workflows/ci.yml).
+# The addon lives in the LootHerald/ subfolder; only that folder (plus README,
+# LICENSE and CHANGELOG) goes into the zip players download.
+package-as: LootHerald
+
+move-folders:
+  LootHerald/LootHerald: LootHerald
+
+ignore:
+  - docs
+  - tests
+  - tools
+  - trademark-search
+  - CLAUDE.md
+  - ClaudeLog.md
+  - JOURNAL.md
+  - TODO.md
+  - CONTRIBUTING.md
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown

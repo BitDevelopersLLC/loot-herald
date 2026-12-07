@@ -36,9 +36,15 @@ newer.
    - Run it by hand any time: **Actions → Game version watch → Run workflow**.
      Locally, `python tools/check_game_version.py` does a dry run that changes
      nothing.
-2. **CI** (`ci.yml`) runs the Lua and Python tests on every push and builds the
-   release zip from tags.
-3. **Dependabot** keeps the GitHub Actions versions current.
+2. **CI** (`ci.yml`) runs the Lua and Python tests on every push and pull
+   request. With the `AUTO_RELEASE` variable on, a push to `main` that bumps
+   `## Version` tags it and publishes to GitHub and CurseForge (packager
+   v2.7.0, see `.pkgmeta`). Pushing a `v*` tag by hand also publishes.
+3. **Weekly review** (Wednesdays, a scheduled Claude cloud agent) follows
+   [WEEKLY-REVIEW.md](WEEKLY-REVIEW.md): it reads the week's hotfixes, updates
+   the data and tests, and opens a PR. It never merges or publishes; merging
+   the PR is the owner's release approval.
+4. **Dependabot** keeps the GitHub Actions versions current.
 
 One-time repo setting the watcher needs: **Settings → Actions → General →
 "Allow GitHub Actions to create and approve pull requests"**.
@@ -66,7 +72,7 @@ patch goes live.
 - [ ] Update the data files above as needed. Run `lua tests/run_tests.lua`.
 - [ ] Set `ns.DATA_REVIEWED_FOR` to the new version.
 - [ ] Merge the TOC PR. Bump `## Version` and update the CHANGELOG.
-- [ ] Tag the release (`git tag v0.1.1 && git push --tags`).
+- [ ] Merge to `main` with the bumped version (auto-release publishes it), or tag by hand (`git tag v0.2.1 && git push --tags`).
 
 **Each new content phase** (new dungeons or raids, new class/race pairings)
 - [ ] Use `/lh debug` on a few new items from each new dungeon to check they read correctly.
