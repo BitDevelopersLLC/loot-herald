@@ -143,3 +143,37 @@ decimal Hit item as HIT 1.5 and Edgemaster's Handguards as EXPERTISE 1.
 **Last working intention:** Once `AUTO_RELEASE=true`, this push makes CI tag
 v0.2.0, create the GitHub release and upload to CurseForge. Watch that run.
 Then check the weekly agent's first run on 2026-12-09.
+
+## 2026-12-08: v0.2.0 released to GitHub and CurseForge
+
+**What changed:**
+- First auto-release: CI tagged v0.2.0, but the packager logged "Found future
+  tag, not packaging". It skips a branch push whose commit has a tag and
+  expects the tag push to start its own run, but tags pushed with GITHUB_TOKEN
+  start no workflow.
+- Fix (`ci.yml`): a new `tag` job, on pushes to main, tags the TOC version,
+  then runs `gh workflow run ci.yml --ref v<version>`. The `release` job runs
+  only on tag refs. Added the `workflow_dispatch` trigger.
+- With the owner's OK, deleted the empty v0.2.0 tag (no release, nothing
+  published) so CI could re-create it on the fixed commit.
+- The release run then succeeded. It uploaded `LootHerald-v0.2.0-forever.zip`
+  to CurseForge project 1859943 under game version 1.60.1 ("version-forever"
+  build), and created the GitHub release
+  https://github.com/BitDevelopersLLC/loot-herald/releases/tag/v0.2.0
+- The owner created a `protect main` ruleset (block force pushes, restrict
+  deletions). I checked it: active, default branch, those two rules only.
+
+**Why:** Publish v0.2.0 after the in-game check passed.
+
+**Decisions made:** No pull-request or status-check requirement on `main`.
+The game watcher and these sessions push straight to `main`.
+
+**Tests run:** CI tests green on every run. Checked the zip's contents: a
+single `LootHerald/` folder with the addon, README, LICENSE and CHANGELOG
+(no docs, tests or tools). The TOC has Interface 16001, Version 0.2.0 and the
+Curse ID.
+
+**Last working intention:** Wait for CurseForge moderation to approve the
+project. Check the weekly agent's first run on 2026-12-09 (it should find the
+Dec 7 tuning and the Dec 9 raid opening). Remaining launch items:
+screenshots, then promotion (LAUNCH-CHECKLIST §3 and §6).

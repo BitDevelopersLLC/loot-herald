@@ -23,13 +23,13 @@ P0 blocking, P1 next, P2 planned, P3 someday.
 ## Infra
 - [ ] **P2** Review and merge the open Dependabot PRs #1-#4 (checkout 7, setup-python 7, gh-actions-lua 13, action-gh-release 3) — run CI first (added 2026-12-07)
 - [ ] **P3** Pin a Lua linter (luacheck) and wire pre-commit hooks — Rule 3/6; the project has none yet (added 2026-12-07)
-- [ ] **P1** CurseForge go-live — owner creates the project and sets the CF_API_KEY secret; add `## X-Curse-Project-ID` to the TOC; set AUTO_RELEASE=true after the in-game check (LAUNCH-CHECKLIST §4) (added 2026-12-07)
 - [ ] **P2** Check the first weekly review run on 2026-12-09 (routine trig_01Lyq1NhfvEySubwYePxVrGC) — did it open a PR or log to the issue correctly? (added 2026-12-07)
 - [ ] **P3** Wago Addons project + WAGO_API_TOKEN secret (added 2026-12-07)
 
 ## Open questions
 
 ## Recently completed
+- 2026-12-08: v0.2.0 released — GitHub release + CurseForge upload (WoW Forever 1.60.1, file LootHerald-v0.2.0-forever.zip); CI release flow fixed to dispatch on the tag.
 - 2026-12-08: In-game check of v0.2.0 — decimal Hit reads 1.5 and Expertise reads 1 (owner).
 - 2026-12-07: CurseForge project created (ID 1859943, slug loot-herald); CF_API_KEY secret set.
 - 2026-12-07: CurseForge release pipeline (packager v2.7.0, .pkgmeta, AUTO_RELEASE gate) and weekly review routine created.
