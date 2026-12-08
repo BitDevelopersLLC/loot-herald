@@ -4,7 +4,7 @@ Format: `- [ ] **P#** title — context (added YYYY-MM-DD)`. `[~]` = in progress
 P0 blocking, P1 next, P2 planned, P3 someday.
 
 ## Bug
-- [ ] **P1** Verify the new item reading in game before tagging v0.2.0: decimal Hit (1.5%), Expertise, the healing+damage line, and whether the API reports Hit/Crit as ratings — checklist in docs/TESTING-IN-GAME.md §3 (added 2026-12-07)
+- [ ] **P2** In game, check the healing+damage line (HEAL = X, SPDMG = Y) on a Forever healing item — not yet confirmed (added 2026-12-08)
 
 ## Feature
 - [ ] **P2** Expertise caps — value drops by about half past the 6.5% soft cap and is worth nothing past 14%; currently uncapped (added 2026-12-07)
@@ -30,6 +30,8 @@ P0 blocking, P1 next, P2 planned, P3 someday.
 ## Open questions
 
 ## Recently completed
+- 2026-12-08: In-game check of v0.2.0 — decimal Hit reads 1.5 and Expertise reads 1 (owner).
+- 2026-12-07: CurseForge project created (ID 1859943, slug loot-herald); CF_API_KEY secret set.
 - 2026-12-07: CurseForge release pipeline (packager v2.7.0, .pkgmeta, AUTO_RELEASE gate) and weekly review routine created.
 - 2026-12-07: Data review for WoW Forever 1.60.1 → v0.2.0 (parser fixes, Expertise/Haste, hit caps 8/17 with settings migration, weight updates).
 - 2026-12-07: Added TODO.md and JOURNAL.md (Rule 1 and Rule 2); earlier history carried over from ClaudeLog.md.

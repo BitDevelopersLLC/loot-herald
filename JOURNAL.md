@@ -117,3 +117,29 @@ hasn't run yet (it's gated).
 add `## X-Curse-Project-ID` to the TOC. The owner sets the `CF_API_KEY` secret,
 does the in-game check of v0.2.0, then sets `AUTO_RELEASE=true` and pushes, and
 v0.2.0 publishes. Check the first weekly run on 2026-12-09.
+
+## 2026-12-08: CurseForge project linked, v0.2.0 verified in game
+
+**What changed:**
+- The owner created the CurseForge project (ID 1859943, slug `loot-herald`).
+  `## X-Curse-Project-ID: 1859943` is in the TOC, and the README links to CurseForge.
+- Added the `CF_API_KEY` repo secret. The first attempt through `!` saved an
+  empty value (no keyboard input); the owner then set it in the GitHub website.
+- Added `docs/logo.png` (original Midjourney art) and `docs/logo-400.png`
+  (CurseForge requires a 400x400 avatar).
+- Read CurseForge's moderation policy. Added its "Fair Play" rule (no trivial
+  updates) to WEEKLY-REVIEW.md.
+- Settings chosen: third-party distribution on, CurseForge automatic packaging
+  off (our CI does the packaging).
+
+**Why:** Get v0.2.0 published on CurseForge.
+
+**Decisions made:** Enable `AUTO_RELEASE` only after the in-game check. That
+check passed today.
+
+**Tests run:** 990 Lua + 5 Python pass. In game (owner): `/lh debug` shows a
+decimal Hit item as HIT 1.5 and Edgemaster's Handguards as EXPERTISE 1.
+
+**Last working intention:** Once `AUTO_RELEASE=true`, this push makes CI tag
+v0.2.0, create the GitHub release and upload to CurseForge. Watch that run.
+Then check the weekly agent's first run on 2026-12-09.
