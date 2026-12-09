@@ -236,3 +236,34 @@ the healing+damage line. When happy, bump the TOC to 0.3.0 with the owner's OK
 to release the Expertise caps. Next weekly run is 2026-12-16 06:00 Pacific:
 check that it reads the rolling hotfix article. Then screenshots and promotion
 (LAUNCH-CHECKLIST §3 and §6).
+
+## 2026-12-09: Review agent switched to daily, publishing on its own
+
+**What changed:** `docs/WEEKLY-REVIEW.md` is now `docs/DAILY-REVIEW.md`. The
+routine (trig_01Lyq1NhfvEySubwYePxVrGC, renamed "Loot Herald daily data
+review") runs every day at 06:00 Pacific. It pushes to `main` and bumps the
+version, which publishes, when the rules allow. MAINTENANCE.md is updated to
+match.
+
+**Why:** The owner asked for daily checks and fully automatic updates and
+releases.
+
+**Decisions made:** The owner chose fully automatic publishing over a PR or a
+manual release step. Guardrails:
+- Tests gate the push and the CI tag job.
+- A release needs a real player-visible change, and the newest tag must be at
+  least 3 days old, except for fixes to breakage.
+- Changes needing an in-game check, a new interface number, new specs or
+  changes to many profiles go to a PR.
+- The agent sends a push notification after every publish or CI failure.
+- On a day with no change it pushes nothing, and it comments on issue #6 only
+  on Wednesdays.
+- The unreleased Expertise caps will ship with the first release the agent
+  makes.
+
+**Tests run:** `bash tools/run-tests.sh`: 1021 Lua + 5 Python pass. Docs-only
+change.
+
+**Last working intention:** First daily run is 2026-12-10 06:00 Pacific. Check
+its log: did it fetch the hotfix article? If it had a change, was the push to
+`main` accepted? Cloud sessions might refuse it; the fallback is a PR.
