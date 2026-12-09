@@ -75,6 +75,29 @@ function Scoring.ApplyHitCap(stats, baseHit, cap)
     return out, true
 end
 
+-- Expertise lowers the target's dodge chance, then its parry chance. Bosses
+-- dodge about 6.5% (the soft cap) and parry about 14% (the hard cap).
+-- Expertise up to `softCap` counts in full. Between the caps it only removes
+-- parries, so it counts `overSoft` (0..1) per point. Past `hardCap` it counts
+-- nothing. A DPS attacking from behind can't be parried, so its caller passes
+-- hardCap == softCap. `baseExp` is the expertise you'd have without the
+-- item(s) in question. Returns a copy of stats and whether the item's
+-- expertise was reduced.
+function Scoring.ApplyExpertiseCap(stats, baseExp, softCap, hardCap, overSoft)
+    if not stats or not stats.EXPERTISE or not softCap then return stats, false end
+    local exp, base = stats.EXPERTISE, baseExp or 0
+    hardCap = math.max(hardCap or softCap, softCap)
+    local full = math.min(exp, math.max(0, softCap - base))
+    local partialRoom = math.max(0, hardCap - math.max(base, softCap))
+    local partial = math.min(exp - full, partialRoom)
+    local effective = full + partial * (overSoft or 0)
+    if effective >= exp - EPSILON then return stats, false end
+    local out = {}
+    for k, v in pairs(stats) do out[k] = v end
+    out.EXPERTISE = effective
+    return out, true
+end
+
 -- The stats that changed and matter to this role, biggest effect first.
 -- Each row: { stat, delta, points }.
 function Scoring.StatDiff(newStats, oldStats, weights)

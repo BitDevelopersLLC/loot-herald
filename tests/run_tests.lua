@@ -381,6 +381,69 @@ do -- Hit cap in a real comparison
     eq(ns.Compare.HitCapFor(ns.Role.FindProfile("PALADIN", "PALADIN_RET")), 8, "Ret (Spell Power heavy) still uses the melee cap")
 end
 
+do -- Expertise caps: pure helper
+    local X = ns.Scoring.ApplyExpertiseCap
+    -- Melee DPS: soft == hard, nothing counts past the dodge cap.
+    local dps, was = X({ EXPERTISE = 3, AGI = 5 }, 5, 6.5, 6.5, 0)
+    near(dps.EXPERTISE, 1.5, "expertise dps: only 1.5% of room left")
+    eq(was, true, "expertise dps: flagged")
+    eq(dps.AGI, 5, "expertise dps: other stats kept")
+    local under, wasUnder = X({ EXPERTISE = 3 }, 2, 6.5, 6.5, 0)
+    eq(under.EXPERTISE, 3, "expertise dps: under the cap untouched")
+    eq(wasUnder, false, "expertise dps: under the cap not flagged")
+    near(X({ EXPERTISE = 2 }, 7, 6.5, 6.5, 0).EXPERTISE, 0, "expertise dps: already past the cap")
+    -- Tanks: full to 6.5, half to 14, nothing after.
+    near(X({ EXPERTISE = 3 }, 5, 6.5, 14, 0.5).EXPERTISE, 2.25, "expertise tank: 1.5 full + 1.5 at half")
+    near(X({ EXPERTISE = 3 }, 13, 6.5, 14, 0.5).EXPERTISE, 0.5, "expertise tank: 1 at half before the hard cap")
+    near(X({ EXPERTISE = 3 }, 15, 6.5, 14, 0.5).EXPERTISE, 0, "expertise tank: past the hard cap")
+    near(X({ EXPERTISE = 4 }, 0, 6.5, 14, 0.5).EXPERTISE, 4, "expertise tank: fresh tank, all counts")
+    near(X({ EXPERTISE = 10 }, 0, 6.5, 14, 0.5).EXPERTISE, 8.25, "expertise tank: one item crosses both caps")
+    local plain = { AGI = 5 }
+    eq(X(plain, 5, 6.5, 6.5, 0), plain, "expertise: item without expertise unchanged")
+    eq(X({ EXPERTISE = 3 }, 9, nil).EXPERTISE, 3, "expertise: no cap given, unchanged")
+end
+
+do -- Expertise caps in a real comparison
+    local EXP_TIP = "Equip: Reduces chance to be Dodged or Parried by %s%%."
+    local function setup(class, localized)
+        reset(class, localized)
+        EQUIPPED[1] = item("expHead", "INVTYPE_HEAD", ARMOR, 2, {}, { EXP_TIP:format("6.0") })
+        EQUIPPED[11] = item("agiRingA", "INVTYPE_FINGER", ARMOR, 0, { ITEM_MOD_AGILITY_SHORT = 10 })
+        EQUIPPED[12] = item("agiRingB", "INVTYPE_FINGER", ARMOR, 0, { ITEM_MOD_AGILITY_SHORT = 10 })
+        return item("expRing", "INVTYPE_FINGER", ARMOR, 0, {}, { EXP_TIP:format("2.0") })
+    end
+    local function weight(class, key) return ns.Role.GetWeights(ns.Role.FindProfile(class, key)).EXPERTISE end
+
+    local ring = setup("ROGUE", "Rogue")
+    eq(ns.Compare.EquippedExpertise(), 6, "equipped expertise adds up")
+    local rogue = evaluate(ring, "ROGUE_COMBAT")
+    eq(rogue.expertiseCapped, true, "rogue at 6% expertise: ring's expertise is capped")
+    near(rogue.newScore, 0.5 * weight("ROGUE", "ROGUE_COMBAT"), "rogue: only 0.5% counts (dodge cap)")
+    check(ns.Judge.WhyText(rogue):find("Expertise over the cap counts less", 1, true), "why text explains the expertise cap")
+    ns.db.expertiseCap = false
+    near(evaluate(ring, "ROGUE_COMBAT").newScore, 2 * weight("ROGUE", "ROGUE_COMBAT"), "expertise cap off: all 2% count")
+    ns.db.expertiseCap = true
+
+    ring = setup("WARRIOR", "Warrior")
+    local prot = evaluate(ring, "WARRIOR_PROT")
+    near(prot.newScore, 1.25 * weight("WARRIOR", "WARRIOR_PROT"), "prot: 0.5% full + 1.5% at half value")
+    eq(prot.expertiseCapped, true, "prot: flagged")
+
+    ns.db.expertiseBonus = 1
+    eq(ns.Compare.EquippedExpertise(), 7, "expertise bonus from talents is added")
+    near(evaluate(ring, "WARRIOR_FURY").newScore, 0, "fury past the dodge cap: expertise worth nothing")
+    ns.db.expertiseBonus = 0
+
+    local soft, hard, over = ns.Compare.ExpertiseCapFor(ns.Role.FindProfile("WARRIOR", "WARRIOR_PROT"))
+    eq(soft, 6.5, "tank soft cap"); eq(hard, 14, "tank hard cap"); eq(over, 0.5, "tank half value between caps")
+    soft, hard, over = ns.Compare.ExpertiseCapFor(ns.Role.FindProfile("WARRIOR", "WARRIOR_ARMS"))
+    eq(soft, 6.5, "dps soft cap"); eq(hard, 6.5, "dps stops at the soft cap"); eq(over, 0, "dps nothing past it")
+    local fresh = ns.ApplyDefaults({}, ns.defaults)
+    eq(fresh.expertiseCap, true, "fresh install: expertise cap on")
+    eq(fresh.expertiseSoftCap, 6.5, "fresh install: soft cap 6.5")
+    eq(fresh.expertiseHardCap, 14, "fresh install: hard cap 14")
+end
+
 do -- Group check (who else wants it)
     local agiLeather = { AGI = 15, STA = 8 }
     local W = ns.Judge.MemberWants

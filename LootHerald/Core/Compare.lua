@@ -118,19 +118,48 @@ function Compare.HitCapFor(profile)
     return db.hitCapMelee or 8
 end
 
--- Total Hit % from everything equipped, plus the player's manual bonus.
-function Compare.EquippedHit()
-    local total = (ns.db and ns.db.hitBonus) or 0
+-- What a tank's expertise between the soft and hard caps is worth, per point.
+-- It only removes parries there, about half the avoided attacks below the
+-- soft cap.
+Compare.TANK_OVER_SOFT_EXPERTISE = 0.5
+
+-- Expertise caps for a profile: softCap, hardCap, value past the soft cap
+-- (0..1). Returns false when the expertise cap option is off. Tanks face the
+-- boss, so expertise past the dodge cap still removes parries; everyone else
+-- attacks from behind and gains nothing past it.
+function Compare.ExpertiseCapFor(profile)
+    local db = ns.db
+    if not db or not db.expertiseCap or not profile then return false end
+    local soft = db.expertiseSoftCap or 6.5
+    if profile.role == "TANK" then
+        return soft, db.expertiseHardCap or 14, Compare.TANK_OVER_SOFT_EXPERTISE
+    end
+    return soft, soft, 0
+end
+
+-- Total of one percent stat from everything equipped, plus `bonus`.
+function Compare.EquippedStat(stat, bonus)
+    local total = bonus or 0
     for slot = HEAD, RANGED do
         if slot ~= 4 then -- shirt
             local link = EquippedLink(slot)
             if link then
                 local _, loc = Compare.ItemInstant(link)
-                total = total + (ns.ItemReader.GetStats(link, loc).stats.HIT or 0)
+                total = total + (ns.ItemReader.GetStats(link, loc).stats[stat] or 0)
             end
         end
     end
     return total
+end
+
+-- Total Hit % from everything equipped, plus the player's manual bonus.
+function Compare.EquippedHit()
+    return Compare.EquippedStat("HIT", ns.db and ns.db.hitBonus)
+end
+
+-- Total Expertise % from everything equipped, plus the player's manual bonus.
+function Compare.EquippedExpertise()
+    return Compare.EquippedStat("EXPERTISE", ns.db and ns.db.expertiseBonus)
 end
 
 -- Main entry point.
@@ -172,6 +201,13 @@ function Compare.Evaluate(link, profile, weights, opts)
     local cap = opts.hitCap
     if cap == nil then cap = Compare.HitCapFor(profile) end
     local gearHit = cap and (opts.gearHit or Compare.EquippedHit()) or 0
+    local expSoft, expHard, expOver
+    if opts.expertiseCap == nil then
+        expSoft, expHard, expOver = Compare.ExpertiseCapFor(profile)
+    elseif opts.expertiseCap then
+        expSoft, expHard, expOver = opts.expertiseCap[1], opts.expertiseCap[2], opts.expertiseCap[3]
+    end
+    local gearExp = expSoft and (opts.gearExpertise or Compare.EquippedExpertise()) or 0
 
     local S = ns.Scoring
     local best
@@ -195,11 +231,18 @@ function Compare.Evaluate(link, profile, weights, opts)
             newEff, capped = S.ApplyHitCap(info.stats, baseHit, cap)
             oldEff = S.ApplyHitCap(oldStats, baseHit, cap)
         end
+        local expCapped = false
+        if expSoft then
+            local baseExp = gearExp - (oldStats.EXPERTISE or 0)
+            newEff, expCapped = S.ApplyExpertiseCap(newEff, baseExp, expSoft, expHard, expOver)
+            oldEff = S.ApplyExpertiseCap(oldEff, baseExp, expSoft, expHard, expOver)
+        end
         local newScore, old = S.Score(newEff, weights), S.Score(oldEff, weights)
         local pct, noBase = S.PercentChange(newScore, old)
         if not best or pct > best.pct then
             best = { pct = pct, old = old, new = newScore, links = links, empty = empty, noBase = noBase,
-                     slot = set[1], special = special, newEff = newEff, oldEff = oldEff, capped = capped }
+                     slot = set[1], special = special, newEff = newEff, oldEff = oldEff, capped = capped,
+                     expCapped = expCapped }
         end
     end
 
@@ -208,6 +251,7 @@ function Compare.Evaluate(link, profile, weights, opts)
     res.emptySlot, res.slotName, res.replacedHasSpecial = best.empty, Compare.SLOT_NAMES[best.slot], best.special
     res.diff = S.StatDiff(best.newEff, best.oldEff, weights)
     res.hitCapped = best.capped
+    res.expertiseCapped = best.expCapped
 
     local threshold = opts.threshold or (ns.db and ns.db.threshold) or 3
     res.verdict = ns.Scoring.Classify(best.pct, threshold, best.noBase, newScore)

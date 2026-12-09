@@ -131,6 +131,7 @@ local function Help()
     print("  /lh weight <STAT> <value> | reset [STAT]  - override a weight")
     print("  /lh history  - last drops judged")
     print("  /lh hitcap <melee> <spell> [talent bonus]  - set hit caps")
+    print("  /lh expcap <soft> <hard> [talent bonus]  - set expertise caps")
     print("  /lh announce  - turn posting your Need rolls (and why) to group chat on/off")
     print("  /lh post  - post a Need message the game blocked (you press Enter)")
     print("  /lh selftest  - health check after a game patch (paste results into an issue)")
@@ -187,6 +188,15 @@ SlashCmdList.LOOTHERALD = function(msg)
         ns.Print("Hit cap %s: melee/ranged %.1f%%, spell %.1f%%, bonus from talents %.1f%%. Your gear + bonus: %.1f%%.",
             ns.db.hitCap and "ON" or "OFF", ns.db.hitCapMelee, ns.db.hitCapSpell, ns.db.hitBonus, ns.Compare.EquippedHit())
         print("  Usage: /lh hitcap <melee> <spell> [talent bonus]   e.g. /lh hitcap 8 17 3")
+    elseif cmd == "expcap" then
+        local soft, hard, bonus = rest:match("^(%S*)%s*(%S*)%s*(%S*)")
+        if tonumber(soft) then ns.db.expertiseSoftCap = tonumber(soft) end
+        if tonumber(hard) then ns.db.expertiseHardCap = tonumber(hard) end
+        if tonumber(bonus) then ns.db.expertiseBonus = tonumber(bonus) end
+        ns.Print("Expertise caps %s: soft (dodge) %.1f%%, hard (parry, tanks only) %.1f%%, bonus from talents %.1f%%. Your gear + bonus: %.1f%%.",
+            ns.db.expertiseCap and "ON" or "OFF", ns.db.expertiseSoftCap, ns.db.expertiseHardCap, ns.db.expertiseBonus,
+            ns.Compare.EquippedExpertise())
+        print("  Usage: /lh expcap <soft> <hard> [talent bonus]   e.g. /lh expcap 6.5 14 2")
     elseif cmd == "weights" then
         PrintWeights()
     elseif cmd == "weight" then

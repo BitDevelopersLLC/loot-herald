@@ -119,6 +119,7 @@ function Judge.WhyText(res, maxItems)
     if not parts then return nil end
     local out = table.concat(parts, ", ")
     if res.hitCapped then out = out .. ns.Color("9d9d9d", " (Hit over the cap counts as 0)") end
+    if res.expertiseCapped then out = out .. ns.Color("9d9d9d", " (Expertise over the cap counts less)") end
     return out
 end
 

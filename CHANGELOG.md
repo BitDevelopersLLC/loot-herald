@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+**Expertise caps**
+- Expertise past the boss's dodge chance (6.5%) no longer counts for melee DPS,
+  because bosses can't parry attacks from behind. Tanks keep half its value up
+  to the parry chance (14%), and nothing past that. The alert says "Expertise
+  over the cap counts less" when this changes a score.
+- New `/lh expcap <soft> <hard> [bonus]` command and an options checkbox
+  ("Value Expertise less past its caps", on by default).
+
 ## 0.2.0 (2026-12-07)
 Data review for WoW Forever 1.60.1 (hotfixes through December 4, plus the
 announced December 7 class tuning).

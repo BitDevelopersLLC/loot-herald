@@ -40,6 +40,15 @@ ns.defaults = {
     hitCapMelee = 8,
     hitCapSpell = 17,
     hitBonus = 0,             -- hit from talents/racials that gear doesn't show
+    expertiseCap = true,      -- expertise past the caps is worth less, then nothing
+    -- Raid-boss dodge (soft cap) and parry (hard cap) chances in %, per
+    -- community guides for WoW Forever. Tanks still gain from expertise
+    -- between the caps (fewer parries) at half value. Melee DPS attack
+    -- from behind, where bosses can't parry, so for them it stops at the
+    -- soft cap. Change with /lh expcap <soft> <hard> [bonus].
+    expertiseSoftCap = 6.5,
+    expertiseHardCap = 14,
+    expertiseBonus = 0,       -- expertise from talents/racials that gear doesn't show
     welcomed = false,
 }
 

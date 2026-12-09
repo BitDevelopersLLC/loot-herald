@@ -48,6 +48,10 @@ It works for every class and role, for example:
 - **Hit cap aware.** Hit past the cap is worth nothing. It adds up the Hit on
   your gear (plus any talent bonus you set) and stops valuing Hit you can't use.
   `/lh hitcap 8 17 3` sets the melee cap, spell cap and talent bonus.
+- **Expertise cap aware.** Expertise up to the boss's dodge chance (6.5%)
+  counts in full. Past it, melee DPS gain nothing (bosses can't parry attacks
+  from behind), and tanks gain half value up to the parry chance (14%).
+  `/lh expcap 6.5 14 2` sets the two caps and a talent bonus.
 - **Tell your group why you rolled Need (optional, off by default).** When you
   roll Need on something Loot Herald called an Upgrade or About Equal, it
   posts one line in party, raid or instance chat. For example:
@@ -97,6 +101,7 @@ automatically.
 | `/lh announce` | Turn posting your Need rolls (and why) in group chat on or off |
 | `/lh post` | Post a Need message the game blocked (it fills your chat box; you press Enter) |
 | `/lh hitcap <melee> <spell> [bonus]` | Set the hit caps and your talent hit bonus |
+| `/lh expcap <soft> <hard> [bonus]` | Set the expertise caps and your talent expertise bonus |
 | `/lh selftest` | Health check after a game patch (paste the result into an issue) |
 | `/lh on` / `/lh off` | Turn the addon on or off |
 | `/lh options` | Settings window (also under Options > AddOns) |

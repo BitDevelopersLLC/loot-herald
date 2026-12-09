@@ -18,6 +18,7 @@ local CHECKS = {
     { key = "groupCheck", label = "Group check (who else can use it)" },
     { key = "bindWarning", label = "Bind on Equip reminder" },
     { key = "hitCap", label = "Stop valuing Hit past the cap" },
+    { key = "expertiseCap", label = "Value Expertise less past its caps" },
     { key = "playSound", label = "Play a sound" },
     { key = "raidWarning", label = "Big centre-screen text" },
     { key = "chatSummary", label = "Chat line for every drop" },
