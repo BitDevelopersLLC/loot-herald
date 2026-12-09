@@ -4,7 +4,8 @@ Format: `- [ ] **P#** title — context (added YYYY-MM-DD)`. `[~]` = in progress
 P0 blocking, P1 next, P2 planned, P3 someday.
 
 ## Bug
-- [ ] **P2** In game, check the healing+damage line (HEAL = X, SPDMG = Y) on a Forever healing item — not yet confirmed (added 2026-12-08)
+- [ ] **P2** Default alert position overlaps the big centre-screen "roll NEED!" text (RaidWarningFrame) — seen in /lh test screenshot; move the default anchor lower or the text, then retake docs/screenshots/upgrade-alerts.png (added 2026-12-09)
+- [ ] **P3** In game, confirm the SPDMG half of the healing+damage line on a caster DPS (HEAL half confirmed 2026-12-09: Hefty Battlehammer of Healing read as 34 Healing) (added 2026-12-08)
 
 ## Feature
 - [ ] **P3** Watch for evidence on small Dec 7-8 effects not yet weighted: Hunter pets now take hit from the Hunter's ranged hit (Dec 8), Mutilate 100% weapon damage, lower Bear threat multipliers — change weights only if guides publish new numbers (added 2026-12-09)

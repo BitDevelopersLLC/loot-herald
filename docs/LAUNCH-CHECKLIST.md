@@ -18,7 +18,7 @@ addon that hasn't run in the live game.
 
 ## 3. Release assets
 Text, shot list and post drafts: [STORE-PAGE.md](STORE-PAGE.md).
-- [ ] Screenshots: an Upgrade alert, the role picker, a tooltip line, the settings panel. Gameplay screenshots are fine; don't use Blizzard logos or key art.
+- [x] Screenshots (2026-12-09, docs/screenshots/; retake the alert one after the overlap fix): an Upgrade alert, the role picker, a tooltip line, the settings panel. Gameplay screenshots are fine; don't use Blizzard logos or key art.
 - [ ] A 20-30 second clip or GIF: a boss dies, the alert pops, you click Need.
 - [x] Project logo (400×400, **original art**). Blizzard's icons are fine inside the game, but not as the addon's public logo.
 - [x] A short description (one sentence) and a long description (features, commands, "never rolls for you", privacy).

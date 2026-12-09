@@ -17,6 +17,11 @@ It works for every class and role, for example:
 > The addon never rolls for you. It tells you what it found and why, and you
 > make the call.
 
+<p align="center"><img src="docs/screenshots/upgrade-alerts.png" alt="Loot Herald's Upgrade, About Equal and Off-Spec Upgrade alerts, each with the item, the % change for the role and a Why line" width="600"></p>
+
+More screenshots: [role picker](docs/screenshots/role-picker.png) ·
+[tooltip line](docs/screenshots/tooltip.png) · [settings](docs/screenshots/settings.png)
+
 ## Features
 
 - **Role picker when you enter a dungeon.** It suggests a role from your

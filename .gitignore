@@ -8,3 +8,7 @@ trademark-search/
 __pycache__/
 *.pyc
 *.tar.gz
+
+# Owner-side media workspace (raw screenshots, logo sources). Copies used by
+# the README live in docs/screenshots/, which the packager ignores.
+media/
