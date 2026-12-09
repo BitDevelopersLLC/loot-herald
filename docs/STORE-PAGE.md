@@ -82,6 +82,12 @@ Feedback on the stat weights is very welcome. `/lh debug [item]` shows exactly
 how an item was scored.
 
 ### Reddit (check each subreddit's self-promotion rules first)
+**r/wow rules (read 2026-12-09):** self-promotion at most once every 7 days.
+AI-generated text and art are banned, so write the post yourself and leave
+out the Midjourney logo. Disclose every use of AI in building the addon, and
+say how it differs from existing addons. Blur character and guild names in
+screenshots (blurred copies are in the gitignored `media/reddit/`). The draft
+below is for other subreddits only.
 **Title:** I made a free addon for WoW Forever that tells you when a dungeon
 drop is an upgrade for your spec, and why
 
