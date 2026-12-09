@@ -16,12 +16,16 @@ P0 blocking, P1 next, P2 planned, P3 someday.
 ## Refactor
 
 ## Docs
+- [ ] **P2** Launch §6: WoWUIDev Discord + WoW Forever community Discords, then roundup-writer pitches (drafts in docs/STORE-PAGE.md) (added 2026-12-09)
+- [ ] **P3** Add CurseForge/GitHub links to the Blizzard forum post once the account may post links (added 2026-12-09)
 
 ## Test
-- [ ] **P2** In game, check the Expertise cap — on a melee DPS with 6%+ Expertise, `/lh check` an Expertise item and confirm the "Expertise over the cap counts less" note; `/lh expcap` prints the caps (added 2026-12-09)
+- [ ] **P1** In game, check the Expertise cap (before the daily agent's first release ships it) — on a melee DPS with 6%+ Expertise, `/lh check` an Expertise item and confirm the "Expertise over the cap counts less" note; `/lh expcap` prints the caps (added 2026-12-09)
 - [ ] **P2** In-game regression pass after the data update — run `/lh selftest` and `/lh debug` on a caster and a melee character, following docs/TESTING-IN-GAME.md (added 2026-12-07)
 
 ## Infra
+- [ ] **P1** Check the first daily-review runs (from 2026-12-10, routine trig_01Lyq1NhfvEySubwYePxVrGC): did it fetch the hotfix article, and if it changed anything, was the push to main accepted? (added 2026-12-09)
+- [ ] **P2** Owner: replace the "Commit, push or publish only with the owner's OK" bullet in CLAUDE.md with the standing commit/push OK (publishing still asks) — Claude was blocked from editing it (added 2026-12-09)
 - [ ] **P3** Pin a Lua linter (luacheck) and wire pre-commit hooks — Rule 3/6; the project has none yet (added 2026-12-07)
 - [ ] **P3** Wago Addons project + WAGO_API_TOKEN secret (added 2026-12-07)
 
