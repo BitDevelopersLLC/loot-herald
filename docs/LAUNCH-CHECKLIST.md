@@ -7,9 +7,9 @@ addon that hasn't run in the live game.
 - [x] Name chosen and checked (Loot Herald). License: MIT.
 - [x] README, CHANGELOG, LICENSE, CONTRIBUTING, issue templates
 - [x] CI runs the tests on every push and builds a release zip from a `v*` tag
-- [ ] Create `BitDevelopersLLC/loot-herald` (public) and push
-- [ ] Settings → Actions → General: turn on "Allow GitHub Actions to create and approve pull requests" (the game watcher needs it). Then run **Game version watch** once from the Actions tab.
-- [ ] On GitHub: add a description and topics (`world-of-warcraft`, `wow-addon`, `wow-forever`, `lua`, `loot`). Turn on Discussions.
+- [x] Create `BitDevelopersLLC/loot-herald` (public) and push
+- [x] Settings → Actions → General: turn on "Allow GitHub Actions to create and approve pull requests" (the game watcher needs it). Then run **Game version watch** once from the Actions tab.
+- [x] On GitHub: add a description and topics (`world-of-warcraft`, `wow-addon`, `wow-forever`, `lua`, `loot`). Turn on Discussions.
 
 ## 2. Verify in the live game (blocks promotion)
 - [ ] Work through [TESTING-IN-GAME.md](TESTING-IN-GAME.md) with at least two classes, ideally one healer and one melee.
@@ -17,18 +17,19 @@ addon that hasn't run in the live game.
 - [ ] Have a friend test the group check in a real party.
 
 ## 3. Release assets
+Text, shot list and post drafts: [STORE-PAGE.md](STORE-PAGE.md).
 - [ ] Screenshots: an Upgrade alert, the role picker, a tooltip line, the settings panel. Gameplay screenshots are fine; don't use Blizzard logos or key art.
 - [ ] A 20-30 second clip or GIF: a boss dies, the alert pops, you click Need.
-- [ ] Project logo (400×400, **original art**). Blizzard's icons are fine inside the game, but not as the addon's public logo.
-- [ ] A short description (one sentence) and a long description (features, commands, "never rolls for you", privacy).
-- [ ] Privacy line: "Loot Herald collects no data and sends nothing anywhere."
+- [x] Project logo (400×400, **original art**). Blizzard's icons are fine inside the game, but not as the addon's public logo.
+- [x] A short description (one sentence) and a long description (features, commands, "never rolls for you", privacy).
+- [x] Privacy line: "Loot Herald collects no data and sends nothing anywhere."
 
 ## 4. Publish
 The release pipeline is in `.github/workflows/ci.yml` and `.pkgmeta` (BigWigsMods/packager v2.7.0, which uploads interface 16001 under CurseForge's WoW Forever game version).
 - [x] **CurseForge project** (owner, in the browser; created 2026-12-07, Project ID 1859943, slug `loot-herald`): create the project at https://authors.curseforge.com, game World of Warcraft, flavor **WoW Forever**, MIT license, category Loot / Bags & Inventory. New projects wait for CurseForge moderation.
 - [x] Add `## X-Curse-Project-ID: <id>` to `LootHerald/LootHerald.toc` (the numeric Project ID from the project page).
-- [ ] **API token** (owner): create one at https://authors.curseforge.com/account/api-tokens, then store it as a repo secret without pasting it anywhere else: `gh secret set CF_API_KEY -R BitDevelopersLLC/loot-herald` (it prompts for the value).
-- [ ] Turn on automatic releases: `gh variable set AUTO_RELEASE -b true -R BitDevelopersLLC/loot-herald`. From then on, every push to `main` that bumps `## Version` tags `v<version>`, creates the GitHub release and uploads to CurseForge. Pushing a `v*` tag by hand does the same.
+- [x] **API token** (owner): create one at https://authors.curseforge.com/account/api-tokens, then store it as a repo secret without pasting it anywhere else: `gh secret set CF_API_KEY -R BitDevelopersLLC/loot-herald` (it prompts for the value).
+- [x] Turn on automatic releases: `gh variable set AUTO_RELEASE -b true -R BitDevelopersLLC/loot-herald`. From then on, every push to `main` that bumps `## Version` tags `v<version>`, creates the GitHub release and uploads to CurseForge. Pushing a `v*` tag by hand does the same.
 - [ ] **Wago Addons** (optional): create the project, add `## X-Wago-ID: <id>` and a `WAGO_API_TOKEN` secret. The same packager uploads there.
 - [ ] WoWInterface: optional. The packager skips WoW Forever there, so uploads would have to be manual.
 

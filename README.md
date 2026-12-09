@@ -139,6 +139,12 @@ results. If you think one is wrong, please open an issue or a pull request.
   waits until the block lifts (up to 2 minutes); after that, `/lh post` lets
   you send it yourself.
 
+## Privacy
+
+Loot Herald collects no data and sends nothing anywhere. The only thing it
+ever posts is the optional Need message in your own group chat, which is off
+by default.
+
 ## Development
 
 - Logic lives in `LootHerald/Core` and `LootHerald/Data`. The UI lives in
