@@ -40,7 +40,7 @@ The release pipeline is in `.github/workflows/ci.yml` and `.pkgmeta` (BigWigsMod
 
 ## 6. Promote (after step 2)
 - [x] **Blizzard forums** (US, posted 2026-12-09: https://us.forums.blizzard.com/en/wow/t/loot-herald-a-free-addon-that-tells-you-when-a-drop-is-an-upgrade-for-your-role/2444943 — new accounts can't post links, so it says to search CurseForge), WoW Forever section ([US](https://us.forums.blizzard.com/en/wow/c/wow-forever/346), [EU](https://eu.forums.blizzard.com/en/wow/c/wow-forever/359)). Addon authors already announce there. Post a short "what it does" message with a screenshot and links.
-- [ ] **Reddit**: r/wow and r/classicwow. Check whether a WoW Forever subreddit exists. Read each subreddit's self-promotion rules first.
+- [~] **Reddit**: r/wow posted 2026-12-09 (owner's own words, AI disclosed, names blurred; next self-promo no earlier than 2026-12-16). r/classicwow not yet: check its rules. Check whether a WoW Forever subreddit exists. Read each subreddit's self-promotion rules first.
 - [ ] **WoW UI developer Discord** (WoWUIDev): share in the showcase or addon-release channel, and ask for feedback from other addon authors.
 - [ ] **WoW Forever community Discords and guild Discords**.
 - [ ] **Addon roundup writers**: send a short pitch and a screenshot to sites that publish "best WoW Forever addons" lists (Icy Veins, Gfinity, Mobalytics, Kami, Warcraft Tavern, ConquestCapped, ExitLag).

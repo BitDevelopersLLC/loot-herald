@@ -267,3 +267,38 @@ change.
 **Last working intention:** First daily run is 2026-12-10 06:00 Pacific. Check
 its log: did it fetch the hotfix article? If it had a change, was the push to
 `main` accepted? Cloud sessions might refuse it; the fallback is a PR.
+
+## 2026-12-09: Launch — store text, screenshots, forum and Reddit posts
+
+**What changed:**
+- `docs/STORE-PAGE.md` holds the short and long descriptions, the screenshot
+  shot list and the post drafts. The README has a Privacy section and a
+  screenshot. The launch checklist ticks are up to date.
+- The owner took four in-game screenshots. Copies are in `docs/screenshots/`
+  (the packager ignores that folder); the raw `media/` folder is gitignored.
+  They're uploaded to the CurseForge gallery. CurseForge has approved the
+  project and it is public (v0.2.0, 5 downloads).
+- Blizzard forum post (US, WoW Forever):
+  https://us.forums.blizzard.com/en/wow/t/loot-herald-a-free-addon-that-tells-you-when-a-drop-is-an-upgrade-for-your-role/2444943
+  New accounts can't post links, so it tells readers to search CurseForge.
+- r/wow post, written by the owner.
+
+**Why:** LAUNCH-CHECKLIST §3 and §6.
+
+**Decisions made:**
+- r/wow bans AI-written text and art and requires disclosing AI use in addons.
+  The owner wrote the post themselves and disclosed Claude-written code, the
+  daily AI review agent, the Midjourney logo and AI-drafted store text.
+  Character names were blurred (`media/reddit/`).
+- The alert screenshot shows a real bug: the default alert position overlaps
+  the game's big centre-screen text. It's queued as a P2 bug, and the alert
+  shot will be retaken after the fix.
+- The screenshot confirmed the HEAL half of the healing+damage line in game.
+
+**Tests run:** 1021 Lua + 5 Python pass. Docs-only changes.
+
+**Last working intention:** Launch §6 next: WoWUIDev Discord and WoW Forever
+community Discords, then roundup writers. Add links to the forum post once the
+account may post them. Fix the alert overlap. In-game check of the Expertise
+caps before the daily agent ships them. Check the first daily-review run
+(2026-12-10).
