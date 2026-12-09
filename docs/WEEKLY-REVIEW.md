@@ -14,7 +14,12 @@ If you are the agent: read `CLAUDE.md`, the last entry of `JOURNAL.md`,
   with "Weekly review" or "Data review".
 - Read Blizzard's WoW Forever hotfix page and any new hotfix or class-tuning
   posts since that date. Primary sources first:
-  - https://worldofwarcraft.blizzard.com/en-us/news (search "WoW: Forever Hotfixes")
+  - https://news.blizzard.com/en-us/article/24315281 — Blizzard's single,
+    rolling "WoW: Forever Hotfixes" article. Each day is added as a new dated
+    section at the top, and the title changes to the newest date. Fetch it
+    directly and read every section dated after the last review. Search
+    results often show an older title and miss the newest days.
+  - https://worldofwarcraft.blizzard.com/en-us/news (other WoW: Forever news)
   - https://us.forums.blizzard.com/en/wow/c/wow-forever/346 (blue posts, class tuning)
 - Check the live game version: `python3 tools/check_game_version.py` (dry run).
 - For stat priorities, use Wowhead Forever, Method.gg and Warcraft Tavern guides

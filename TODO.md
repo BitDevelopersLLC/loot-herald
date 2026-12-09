@@ -7,6 +7,7 @@ P0 blocking, P1 next, P2 planned, P3 someday.
 - [ ] **P2** In game, check the healing+damage line (HEAL = X, SPDMG = Y) on a Forever healing item — not yet confirmed (added 2026-12-08)
 
 ## Feature
+- [ ] **P3** Watch for evidence on small Dec 7-8 effects not yet weighted: Hunter pets now take hit from the Hunter's ranged hit (Dec 8), Mutilate 100% weapon damage, lower Bear threat multipliers — change weights only if guides publish new numbers (added 2026-12-09)
 - [ ] **P2** "Spell Piercing" stat (replaces Spell Penetration) — tooltip wording unknown; get an item's text with `/lh debug` (added 2026-12-07)
 - [ ] **P3** Dungeon vs raid hit caps — 5-player bosses (+2) need about 6% melee, raids 8%; could switch automatically by instance type (added 2026-12-07)
 - [ ] **P3** Subtlety dagger preference — Hemorrhage does 210% weapon damage with a dagger since Dec 7 tuning (added 2026-12-07)
@@ -14,7 +15,6 @@ P0 blocking, P1 next, P2 planned, P3 someday.
 ## Refactor
 
 ## Docs
-- [ ] **P2** Re-check weights after the Dec 7 class tuning goes live and after raids open Dec 9 — confirm with Blizzard's hotfix page (added 2026-12-07)
 
 ## Test
 - [ ] **P2** In game, check the Expertise cap — on a melee DPS with 6%+ Expertise, `/lh check` an Expertise item and confirm the "Expertise over the cap counts less" note; `/lh expcap` prints the caps (added 2026-12-09)
@@ -27,6 +27,7 @@ P0 blocking, P1 next, P2 planned, P3 someday.
 ## Open questions
 
 ## Recently completed
+- 2026-12-09: Weights re-checked against Blizzard's Dec 7 and Dec 8 hotfixes (Dec 7 tuning confirmed live; no Dec 9 section). Nothing changes gear-stat value enough to justify an update; no version bump. WEEKLY-REVIEW.md now points at the rolling hotfix article.
 - 2026-12-09: Expertise caps — full value to 6.5% (dodge), tanks half value to 14% (parry), melee DPS nothing past 6.5%; `/lh expcap` + options checkbox. Not yet released.
 - 2026-12-09: Weekly review fixed — Claude GitHub App installed on loot-herald (it had no write access, so it couldn't log or open PRs), Blizzard/Wowhead/Warcraft Tavern domains allowed; test run logged to issue #6.
 - 2026-12-09: Dependabot bumps applied in one commit (checkout 7, gh-actions-lua 13, setup-python 7); PRs #1, #2, #4 closed; CI and game watcher green.

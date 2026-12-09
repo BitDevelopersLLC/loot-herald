@@ -177,3 +177,62 @@ Curse ID.
 project. Check the weekly agent's first run on 2026-12-09 (it should find the
 Dec 7 tuning and the Dec 9 raid opening). Remaining launch items:
 screenshots, then promotion (LAUNCH-CHECKLIST §3 and §6).
+
+## 2026-12-09: Weekly review fixed, Dependabot bumps, Expertise caps, Dec 7-8 weight check
+
+**What changed:**
+- The first weekly review (14:07 UTC) found nothing to change but couldn't log
+  it: GitHub returned 403 on creating an issue. The Claude GitHub App was never
+  installed on the BitDevelopersLLC account, so cloud runs could clone the
+  public repo but not write. That also means a run that needed to could not
+  have pushed a branch or opened a PR. The owner installed the app (only
+  loot-herald, issues and PRs read/write) and linked it in claude.ai.
+- Cloud environment network access: still "Limited", plus Blizzard forums/news,
+  worldofwarcraft.blizzard.com, us.patch.battle.net, Wowhead and Warcraft
+  Tavern. Package managers allowed. A manual test run at 21:06 UTC created
+  issue #6 "Weekly review log" (label weekly-review) and logged to it.
+- Applied Dependabot PRs #1, #2 and #4 as one commit (checkout v7,
+  gh-actions-lua v13, setup-python v7). CI and a manual game-watch run were
+  green, and Dependabot closed the PRs.
+- Expertise caps (`Scoring.ApplyExpertiseCap`, `Compare.ExpertiseCapFor`,
+  `Compare.EquippedStat`): full value up to 6.5% (boss dodge). Tanks get half
+  value up to 14% (boss parry), then nothing; melee DPS get nothing past 6.5%.
+  New settings `expertiseCap`, `expertiseSoftCap`, `expertiseHardCap` and
+  `expertiseBonus`, plus `/lh expcap`, an options checkbox and a why-text note.
+  These are in CHANGELOG under "Unreleased".
+- Re-checked the weights against Blizzard's rolling hotfix article (Dec 7 and
+  Dec 8 sections; there is no Dec 9 section). WEEKLY-REVIEW.md now names that
+  article directly, because the 21:06 run's searches missed Dec 8.
+
+**Why:** The owner asked for the Dependabot PRs, then Expertise caps, then the
+weight re-check. They had also received a push notification from the weekly run
+saying it couldn't log.
+
+**Decisions made:**
+- Expertise is split by role, not the TODO's flat "half past 6.5%": bosses
+  can't parry attacks from behind, so for melee DPS it is worth nothing past the
+  dodge cap. The 6.5/14 numbers are community values. Blizzard hasn't published
+  any.
+- Dependabot bumps landed as one direct commit rather than three merges. #1 and
+  #4 were tested against the pre-release-job workflow, and they would conflict
+  on adjacent lines after #2.
+- Dec 7-8 changes are ability damage, threat, talent, pet and consumable
+  changes. None changes gear-stat value with published numbers, so there is no
+  weight change and no version bump (the Fair Play "no trivial updates" rule).
+  The small possible effects are queued as P3.
+- The owner gave a standing OK to commit and push after green tests. Recording
+  it in this project's CLAUDE.md was blocked by Claude's auto-mode safety check
+  (an agent may not loosen its own rules). The owner needs to edit the
+  CLAUDE.md "Commit, push or publish" bullet themselves. Publishing (a
+  `## Version` bump) still needs an OK each time.
+
+**Tests run:** `bash tools/run-tests.sh`: 990 Lua + 5 Python at the start, now
+1021 Lua (31 new Expertise cap tests) + 5 Python, all passing. CI on the push
+passed, and a manual game-watch run passed. The Expertise cap hasn't been tried
+in game yet.
+
+**Last working intention:** In game, check the Expertise cap (TODO Test P2) and
+the healing+damage line. When happy, bump the TOC to 0.3.0 with the owner's OK
+to release the Expertise caps. Next weekly run is 2026-12-16 06:00 Pacific:
+check that it reads the rolling hotfix article. Then screenshots and promotion
+(LAUNCH-CHECKLIST §3 and §6).
