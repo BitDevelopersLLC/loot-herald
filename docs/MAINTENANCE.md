@@ -40,10 +40,12 @@ newer.
    request. With the `AUTO_RELEASE` variable on, a push to `main` that bumps
    `## Version` tags it and publishes to GitHub and CurseForge (packager
    v2.7.0, see `.pkgmeta`). Pushing a `v*` tag by hand also publishes.
-3. **Weekly review** (Wednesdays, a scheduled Claude cloud agent) follows
-   [WEEKLY-REVIEW.md](WEEKLY-REVIEW.md): it reads the week's hotfixes, updates
-   the data and tests, and opens a PR. It never merges or publishes; merging
-   the PR is the owner's release approval.
+3. **Daily review** (every morning, a scheduled Claude cloud agent) follows
+   [DAILY-REVIEW.md](DAILY-REVIEW.md): it reads new hotfixes, updates the data
+   and tests, and pushes to `main`. When the change is real and the tests
+   pass, it bumps the version, which publishes, at most once every 3 days.
+   Changes that need an in-game check go to a PR for the owner instead. The
+   owner approved this automatic publishing on 2026-12-09.
 4. **Dependabot** keeps the GitHub Actions versions current.
 
 One-time repo setting the watcher needs: **Settings → Actions → General →
