@@ -8,6 +8,8 @@ P0 blocking, P1 next, P2 planned, P3 someday.
 - [ ] **P3** In game, confirm the SPDMG half of the healing+damage line on a caster DPS (HEAL half confirmed 2026-12-09: Hefty Battlehammer of Healing read as 34 Healing) (added 2026-12-08)
 
 ## Feature
+- [ ] **P1** Healer mana-regen weights disagree: hand-set Holy Paladin / Resto Shaman / Resto Druid value 1 MP5 at 2.2-2.3 Healing, but the simulator's Priest presets value it at 0.19-0.6 (and Holy Paladin Int 1.0 vs Priest 0.3-0.35). Research which is right for Forever dungeon/raid lengths before v0.3.0, then align the three profiles (added 2026-12-10)
+- [ ] **P2** Simulator weights for the 10 hand-set specs (Holy/Prot Paladin, Resto Shaman, Resto Druid, Mages, Warlocks): wowsims has gear + rotations for them but no published weights. Option: install Go in the project folder and compute weights with the simulator's own stat-weight run, or ask wowsims to publish them (added 2026-12-10)
 - [ ] **P3** Watch for evidence on small Dec 7-8 effects not yet weighted: Hunter pets now take hit from the Hunter's ranged hit (Dec 8), Mutilate 100% weapon damage, lower Bear threat multipliers — change weights only if guides publish new numbers (added 2026-12-09)
 - [ ] **P3** Confirm the in-game wording of "Spell Piercing" items — v0.3.0 reads the classic "Decreases the magical resistances..." line and guesses "spell piercing by N"; check with `/lh debug` (added 2026-12-07, updated 2026-12-10)
 - [ ] **P3** Beast Mastery Hunter uses the simulator's ranged "Turret" preset, measured with MM talents — switch if the simulator adds a BM preset (added 2026-12-10)
