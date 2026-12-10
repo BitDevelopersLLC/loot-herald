@@ -302,3 +302,70 @@ community Discords, then roundup writers. Add links to the forum post once the
 account may post them. Fix the alert overlap. In-game check of the Expertise
 caps before the daily agent ships them. Check the first daily-review run
 (2026-12-10).
+
+## 2026-12-10: Reddit feedback → v0.3.0 scoring rework (unreleased)
+
+**What changed:**
+- Paused the daily agent's publishing (`docs/DAILY-REVIEW.md` notice) until v0.3.0 ships.
+- **Simulator-based weights.** `tools/sim_weights.py` converts the presets of
+  the open-source Forever simulator (wowsims/forever, MIT, commit 0bc8bf0)
+  into `Data/SimWeights.lua`: per 1% for percent stats (Hit/Haste/Expertise
+  10, Crit 14, Dodge 12, Parry 15, Block 5 rating per 1%), main stat = 1,
+  negative noise dropped. 18 of 28 profiles use it (`sim = true`, plus
+  `extra = { STA = 0.1 }` for survival). Mage, Warlock, Holy/Prot Paladin,
+  Resto Shaman and Resto Druid stay hand-set and labelled.
+- **Healing/damage split.** "Damage and healing by up to N" becomes HEAL N +
+  SPDMG N in `ItemReader.Merge`; the combined SP weight is gone.
+- **Weapons.** Off-hand weapon DPS counts as OHDPS. A one-hander vs a
+  two-hander is paired with the best bag off-hand; an off-hand drop with the
+  best bag one-hander.
+- **Percent of the whole character** (`Compare.CharacterScore`), default
+  threshold 0.5%, "+x% overall" wording. MigrateDB v3 (threshold 3 → 0.5, SP
+  overrides → HEAL/SPDMG).
+- API ratings convert per stat; Spell Piercing read; group check compares
+  with the best profile's score.
+- CREDITS.md (Reddit commenters, wowsims MIT notice), README scoring section
+  rewritten (incl. what weights can't do), CHANGELOG, SIM-REVIEW.md,
+  MAINTENANCE.md, TESTING-IN-GAME §7.
+- New routine trig_01KoJkr7NG7cJ9t44YmdpqdK "Loot Herald simulator review",
+  1st and 15th at 07:00 Pacific, PR-only. Connectors cleared.
+
+**Why:** The r/wow launch post was removed as AI content. Two commenters gave
+specific feedback: the why line showed +14 Spell Power where the real gain
+was +3, and fixed stat weights mislead (they pointed to sims, and to the
+one-hand vs two-hand comparison in our screenshot). Research confirmed both
+and found more: off-hand weapon DPS counted at full value, several Hit
+weights far off (Fury 17 vs simulator 7.7), per-stat rating rates ignored.
+
+**Decisions made:**
+- The simulator is the source of truth for weights where it has a preset;
+  the addon can't sim mid-roll, so it uses the simulator's weights and says
+  plainly what they can't do. Raidbots' own guidance supports weights for a
+  quick "is this maybe an upgrade" check.
+- The simulator's Stamina for DPS/healers is ~0; we lay 0.1 on top for
+  dungeon survival, labelled as not from the simulator.
+- Hunter BM/MM use the ranged "Turret" preset, SV the "Weave" one; priest
+  healers the "Single-Target" presets (dungeons heal one tank).
+- foreverdb says 10 health per Stamina; the simulator says 15 (EV-0245), as
+  our Dec 1 hotfix note did. Kept 15.
+- Reddit reply: r/wow bans AI-written text, so the owner writes it. Talking
+  points: (1) you were right about +3 vs +14: Forever items carry healing and
+  damage separately and the addon showed them as one; fixed, and the why line
+  now matches the game's own comparison; (2) agreed weights aren't sims: the
+  weights now come from the wowsims Forever simulator, the percent is of
+  your whole gear, and the README says to sim for close calls; (3) the 1H vs
+  2H screenshot comparison was a real bug: one-handers are now paired with
+  your best bag off-hand, and off-hand weapon DPS is weighted properly;
+  (4) credited in CREDITS.md if they'd like (ask for their preferred name).
+
+**Tests run:** `bash tools/run-tests.sh`: 1487 Lua + 14 Python pass (new:
+the Reddit screenshot's exact items, pairing, off-hand DPS, whole-character
+percent, migration, rating conversion, Spell Piercing, converter tests). CI
+green on main (9eb4690).
+
+**Last working intention:** The owner runs docs/TESTING-IN-GAME.md §7 (and the
+Expertise cap check) in game. If good: bump `## Version` to 0.3.0, rename
+`## Unreleased`, remove the publishing-pause notice from DAILY-REVIEW.md,
+and push (auto-publishes). Add the commenters' usernames to CREDITS.md when
+the owner sends them. Check the first simulator review on 2026-12-15.
+
