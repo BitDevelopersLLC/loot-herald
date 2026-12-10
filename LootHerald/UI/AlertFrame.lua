@@ -33,7 +33,9 @@ function Alert.RestorePosition()
     if p and p.point then
         anchor:SetPoint(p.point, UIParent, p.relPoint or p.point, p.x or 0, p.y or 0)
     else
-        anchor:SetPoint("TOP", UIParent, "TOP", 0, -160)
+        -- Below the game's centre-screen "roll NEED!" warning text (about
+        -- 190-215 down); three stacked alerts still end above the bottom bars.
+        anchor:SetPoint("TOP", UIParent, "TOP", 0, -235)
     end
     anchor:SetScale((ns.db and ns.db.alertScale) or 1)
 end

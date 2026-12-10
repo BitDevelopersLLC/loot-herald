@@ -617,7 +617,14 @@ do -- Simulator weights are wired in
         for _, list in pairs(ns.Profiles) do
             for _, p in ipairs(list) do if p.key == key then found = p end end
         end
-        check(found and found.sim, "simulator weights used by a sim profile: " .. key)
+        -- Tracked so the review sees changes, but not used: these presets never
+        -- run out of mana (see the Priest comment in Data/Profiles.lua).
+        local trackedOnly = { PRIEST_DISC = true, PRIEST_HOLY = true }
+        if trackedOnly[key] then
+            check(found and not found.sim and found.source, "tracked-only sim preset is cross-checked instead: " .. key)
+        else
+            check(found and found.sim, "simulator weights used by a sim profile: " .. key)
+        end
     end
     for _, list in pairs(ns.Profiles) do
         for _, p in ipairs(list) do
@@ -732,6 +739,27 @@ do -- Formatting, rating conversion, Spell Piercing, migration
     eq(old.customWeights.DRUID_RESTO.SP, nil, "migrate v3: SP override removed")
     eq(ns.MigrateDB({ dbVersion = 2, threshold = 1 }).threshold, 1, "migrate v3: player's own threshold kept")
     eq(ns.defaults.threshold, 0.5, "fresh install: 0.5% threshold")
+end
+
+
+do -- v0.3.0: healers and casters match the published mana-limited Forever sims
+    local healers = { {"PALADIN","PALADIN_HOLY"}, {"PRIEST","PRIEST_DISC"}, {"PRIEST","PRIEST_HOLY"},
+                      {"SHAMAN","SHAMAN_RESTO"}, {"DRUID","DRUID_RESTO"} }
+    for _, h in ipairs(healers) do
+        local p = ns.Role.FindProfile(h[1], h[2])
+        local w = p.weights
+        check(w.INT >= 1.5 and w.INT <= 3.5, "healer Int in the sims' range: " .. h[2])
+        check(w.MP5 >= 1.5 and w.MP5 <= 4, "healer Mp5 in the sims' range: " .. h[2])
+        check(w.CRIT >= 8 and w.HASTE > 0, "healer crit and haste valued: " .. h[2])
+        check(p.source ~= nil, "healer says where its weights came from: " .. h[2])
+        -- The question players ask: +25 Intellect beats +10 Healing for every healer.
+        check(25 * w.INT > 10 * w.HEAL, "25 Int beats 10 Healing: " .. h[2])
+    end
+    for _, k in ipairs({ "MAGE_ARCANE", "MAGE_FIRE", "MAGE_FROST" }) do
+        check(ns.Role.FindProfile("MAGE", k).weights.HIT >= 14, "mage hit per the sims: " .. k)
+    end
+    check(ns.Role.FindProfile("WARLOCK", "WARLOCK_AFF").weights.HIT < ns.Role.FindProfile("WARLOCK", "WARLOCK_DESTRO").weights.HIT,
+        "affliction leans on hit less than destruction")
 end
 
 print(string.format("\n%d passed, %d failed", passed, failed))

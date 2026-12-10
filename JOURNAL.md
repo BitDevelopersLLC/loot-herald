@@ -369,3 +369,46 @@ Expertise cap check) in game. If good: bump `## Version` to 0.3.0, rename
 and push (auto-publishes). Add the commenters' usernames to CREDITS.md when
 the owner sends them. Check the first simulator review on 2026-12-15.
 
+
+## 2026-12-10 (later): healer weights cross-checked, v0.3.0 released
+
+**What changed**
+- A third r/wow commenter said stat weights miss healer mana (Spirit, Mp5)
+  and tank priorities. Checking turned up a real gap: the simulator's Priest
+  presets value Intellect at 0.2-0.35 and Mp5 at 0.4-0.6 Healing, while
+  three published mana-limited Forever sims (Swing Timer, Dec 10; Naowh,
+  Dec 2; SixtySim, Dec 6) put Intellect at about 2-4 and Mp5 at 1.5-4.
+  Our hand-set healers had Int 0.6-1.0.
+- All five healers (Holy Paladin, Disc/Holy Priest, Resto Shaman, Resto
+  Druid) now sit near the middle of those sims, with a `source` field and
+  the sims' numbers in comments. Priests no longer use the simulator presets
+  (still tracked by tools/sim_weights.py). Generic healer raised to match.
+- Mage and Warlock Hit/Crit/Int re-set from Swing Timer + Naowh (Mage Hit
+  15, Affliction Hit 7, Warlock Crit 8.5-10). Prot Paladin Expertise 8 → 12.
+- `/lh weights` prints the profile's source line.
+- Alert default anchor moved from TOP -160 to TOP -235, below the
+  RaidWarningFrame "roll NEED!" text (P2 bug).
+- Docs: SIM-REVIEW §3b (re-read the cross-check sites; change only when two
+  agree by >20%), README/CHANGELOG/CREDITS, TESTING-IN-GAME §7 additions.
+- Released: `## Version` 0.3.0, CHANGELOG section dated. The daily agent's
+  publishing pause stays until the owner confirms the in-game test.
+
+**Why** The owner asked to "improve everything possible", run tests, and
+update the live repo so they can install from CurseForge and test.
+
+**Decisions made**
+- Use the middle of the sims, rounded slightly conservative, never one
+  site's numbers wholesale. Drop wowsims' Priest healer presets because they
+  never run out of mana (Naowh notes the same failure mode).
+- Owner explicitly approved publishing this release in this session.
+- Kept the daily pause: a bad v0.3.0 shouldn't get auto-follow-up releases
+  until the owner has tested it.
+
+**Tests run** `bash tools/run-tests.sh`: 1520 Lua + 14 Python pass (new:
+healer Int/Mp5 range, "25 Int beats 10 Healing", mage hit, tracked-only
+priest presets). `luac -p` on every addon file.
+
+**Last working intention** Owner updates from CurseForge and runs
+TESTING-IN-GAME §7 + the Expertise cap check. If good, remove the pause
+notice in DAILY-REVIEW.md. Add commenters' names to CREDITS.md when sent.
+Check the first simulator review on 2026-12-15.

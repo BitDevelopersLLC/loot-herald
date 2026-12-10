@@ -44,9 +44,15 @@ Loot Herald gets better when players tell us where it's wrong. Thank you.
   > OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
   > SOFTWARE.
 
-- Cross-checks: [foreverdb.net](https://foreverdb.net/stats) (stat
-  conversions), [NeverFF](https://www.neverff.com/wow-forever/stats) (Mage and
-  Warlock Hit and Crit), and Raidbots' article
+- Healer, Mage and Warlock weights are cross-checked against published WoW
+  Forever simulations, December 2026:
+  [Swing Timer](https://swingtimer.com/wow-forever/stat-weights/),
+  [Naowh](https://naowh.gg/forever/stat-weights) and
+  [SixtySim](https://sixtysim.com/guides/shaman/restoration/stats/). Only
+  the numbers are used, rounded to the middle of what the sims agree on.
+- Other cross-checks: [foreverdb.net](https://foreverdb.net/stats) (stat
+  conversions), [NeverFF](https://www.neverff.com/wow-forever/stats) (earlier
+  Mage and Warlock Hit and Crit), and Raidbots' article
   [Beware of Stat Weights](https://support.raidbots.com/article/66-beware-of-stat-weights).
 
 Want to be credited for a correction? Open an issue or pull request on

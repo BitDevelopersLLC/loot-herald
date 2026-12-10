@@ -120,13 +120,17 @@ automatically.
    is never counted twice. "Damage and healing by up to 14" counts as 14
    healing *and* 14 spell damage, the way the game counts it: healers use the
    healing part, damage dealers the damage part.
-2. Score = the sum of each **stat × weight** for your role. For 18 of the 28
+2. Score = the sum of each **stat × weight** for your role. For 16 of the 28
    class roles the weights come from the open-source
    [WoW Forever simulator](https://github.com/wowsims/forever)
    ([`Data/SimWeights.lua`](LootHerald/Data/SimWeights.lua), converted by
-   [`tools/sim_weights.py`](tools/sim_weights.py)). The rest are hand-set and
-   marked as such in [`Data/Profiles.lua`](LootHerald/Data/Profiles.lua).
-   `/lh weights` says which kind your spec uses.
+   [`tools/sim_weights.py`](tools/sim_weights.py)). Healers, Mages and
+   Warlocks have no usable simulator weights, so theirs are cross-checked
+   against published Forever sims (Swing Timer, Naowh, SixtySim) where healers
+   can run out of mana, and set near the middle of what they agree on.
+   Protection Paladin is hand-set. Each is marked in
+   [`Data/Profiles.lua`](LootHerald/Data/Profiles.lua), and `/lh weights`
+   says which kind your spec uses.
 3. Score the item(s) you have equipped in that slot the same way. Rings and
    trinkets are compared with your *weaker* one. Weapons count in the hand
    they go in: off-hand weapon DPS is worth far less than main-hand DPS. A

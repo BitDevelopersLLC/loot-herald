@@ -56,6 +56,25 @@ closest to 5-player dungeons: single-target, pre-raid gear) and switch the
 profile in `Data/Profiles.lua` to `sim = true, extra = SURVIVAL`, deleting
 its hand-set `weights`. Add a test.
 
+**Healers are a special case.** Discipline and Holy Priest have simulator
+presets, and `SPECS` tracks them, but the profiles don't use them: those
+presets never run out of mana, so they value Intellect and Mp5 at about a
+tenth of what mana-limited sims find. Only switch a healer to `sim = true`
+if its preset's Intellect is at least about 1.5 Healing a point (a sign the
+simulator now models mana running out). Otherwise leave it.
+
+## 3b. Cross-checked profiles
+
+Healers, Mages and Warlocks (`source = "Cross-checked: ..."` in
+`Data/Profiles.lua`) are set near the middle of published Forever sims:
+[Swing Timer](https://swingtimer.com/wow-forever/stat-weights/),
+[Naowh](https://naowh.gg/forever/stat-weights) and
+[SixtySim](https://sixtysim.com/guides/shaman/restoration/stats/). Read them
+again. The comment above each profile lists the numbers last used. If both
+Swing Timer and Naowh have moved the same way by more than 20%, update the
+weight and the comment, and say so in the PR. One site moving alone is not
+enough. Never copy a single site's numbers wholesale.
+
 ## 4. Game rules the addon hard-codes
 
 Check these against the simulator's source and note any difference:

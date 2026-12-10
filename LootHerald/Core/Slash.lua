@@ -92,8 +92,10 @@ local function PrintWeights()
     if profile.sim and ns.SIM_SOURCE then
         print(string.format("  From the WoW Forever simulator (%s, %s preset, %s); pre-raid gear.",
             ns.SIM_SOURCE.repo, profile.simPreset or "?", ns.SIM_SOURCE.date))
+    elseif profile.source then
+        print("  " .. profile.source .. ".")
     else
-        print("  Hand-set: the simulator has no preset for this spec yet.")
+        print("  Hand-set: the simulator has no weights for this spec yet.")
     end
     for _, k in ipairs(keys) do
         if w[k] ~= 0 then

@@ -1,19 +1,27 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-10)
 
 Thanks to two r/wow players whose feedback led to most of this release (see
 CREDITS.md).
 
 **Simulator-based stat weights**
-- 18 of the 28 class roles now take their weights from the open-source WoW
+- 16 of the 28 class roles now take their weights from the open-source WoW
   Forever simulator (wowsims/forever), converted to Loot Herald's units. Some
   changed a lot: Hit was overvalued for Fury (17 → 7.7 per 1%) and Combat
   (17 → 12.3), undervalued for Enhancement (14 → 35) and Retribution, and
-  Protection Warriors barely need it. The other 10 roles are hand-set and say
-  so. `/lh weights` shows which kind your spec uses.
-- Mage and Warlock Hit and Crit were re-checked against NeverFF's
-  simulator-based table.
+  Protection Warriors barely need it. `/lh weights` shows where your spec's
+  weights come from.
+- **Healers value Intellect and mana regen properly.** Every published Forever
+  sim where healers can run out of mana (Swing Timer, Naowh, SixtySim) puts a
+  point of Intellect at about 2-4 Healing, but Loot Herald had 0.6-1.0. All
+  five healer specs now sit near the middle of those sims, so "+25 Intellect
+  or +10 Healing?" comes out the way the sims say. The simulator's own Priest
+  presets are not used: they never run out of mana, so they value Intellect
+  and Mp5 at a tenth of that.
+- Mage and Warlock Hit and Crit re-checked against the Swing Timer and Naowh
+  sims: Mage Hit 11-12 → 15 and Crit up; Affliction Hit 12 → 7 (its DoTs lean
+  less on hit); Warlock Crit 7 → 8.5-10. Protection Paladin Expertise 8 → 12.
 - Reads **Spell Piercing** (spell penetration), which the simulator values
   highly for Shadow Priests and Elemental Shamans.
 
@@ -42,6 +50,9 @@ CREDITS.md).
   settings still on the old 3% default move to 0.5% automatically).
 
 **Fixes**
+- The alert now appears below the game's centre-screen "roll NEED!" text
+  instead of under it. If you moved the alert before, use Settings > Reset
+  alert position to get the new spot.
 - Crit, Dodge, Parry and Block ratings from the game API now convert at their
   real rates (14, 12, 15 and 5 per 1%). Before, all used 10.
 - Group check: who else wants an item now compares each role with the role

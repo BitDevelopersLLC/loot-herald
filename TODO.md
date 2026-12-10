@@ -4,12 +4,10 @@ Format: `- [ ] **P#** title — context (added YYYY-MM-DD)`. `[~]` = in progress
 P0 blocking, P1 next, P2 planned, P3 someday.
 
 ## Bug
-- [ ] **P2** Default alert position overlaps the big centre-screen "roll NEED!" text (RaidWarningFrame) — seen in /lh test screenshot; move the default anchor lower or the text, then retake docs/screenshots/upgrade-alerts.png (added 2026-12-09)
 - [ ] **P3** In game, confirm the SPDMG half of the healing+damage line on a caster DPS (HEAL half confirmed 2026-12-09: Hefty Battlehammer of Healing read as 34 Healing) (added 2026-12-08)
 
 ## Feature
-- [ ] **P1** Healer mana-regen weights disagree: hand-set Holy Paladin / Resto Shaman / Resto Druid value 1 MP5 at 2.2-2.3 Healing, but the simulator's Priest presets value it at 0.19-0.6 (and Holy Paladin Int 1.0 vs Priest 0.3-0.35). Research which is right for Forever dungeon/raid lengths before v0.3.0, then align the three profiles (added 2026-12-10)
-- [ ] **P2** Simulator weights for the 10 hand-set specs (Holy/Prot Paladin, Resto Shaman, Resto Druid, Mages, Warlocks): wowsims has gear + rotations for them but no published weights. Option: install Go in the project folder and compute weights with the simulator's own stat-weight run, or ask wowsims to publish them (added 2026-12-10)
+- [ ] **P3** Simulator weights for the hand-set/cross-checked specs (healers, Mages, Warlocks, Prot Paladin): wowsims has gear + rotations but no published weights. Option: install Go in the project folder and compute them with the simulator, or ask wowsims to publish them (added 2026-12-10)
 - [ ] **P3** Watch for evidence on small Dec 7-8 effects not yet weighted: Hunter pets now take hit from the Hunter's ranged hit (Dec 8), Mutilate 100% weapon damage, lower Bear threat multipliers — change weights only if guides publish new numbers (added 2026-12-09)
 - [ ] **P3** Confirm the in-game wording of "Spell Piercing" items — v0.3.0 reads the classic "Decreases the magical resistances..." line and guesses "spell piercing by N"; check with `/lh debug` (added 2026-12-07, updated 2026-12-10)
 - [ ] **P3** Beast Mastery Hunter uses the simulator's ranged "Turret" preset, measured with MM talents — switch if the simulator adds a BM preset (added 2026-12-10)
@@ -25,8 +23,7 @@ P0 blocking, P1 next, P2 planned, P3 someday.
 - [ ] **P3** Add CurseForge/GitHub links to the Blizzard forum post once the account may post links (added 2026-12-09)
 
 ## Test
-- [ ] **P1** In game, run docs/TESTING-IN-GAME.md §7 (v0.3.0 scoring changes) — then bump to 0.3.0 to release, and remove the "PUBLISHING IS PAUSED" notice from docs/DAILY-REVIEW.md (added 2026-12-10)
-- [ ] **P1** In game, check the Expertise cap (before the daily agent's first release ships it) — on a melee DPS with 6%+ Expertise, `/lh check` an Expertise item and confirm the "Expertise over the cap counts less" note; `/lh expcap` prints the caps (added 2026-12-09)
+- [ ] **P1** Owner: update to v0.3.0 from CurseForge and run docs/TESTING-IN-GAME.md §7 (screenshot case, healer Int, alert position, pairing) plus the Expertise cap check; then tell Claude to lift the daily agent's publishing pause in docs/DAILY-REVIEW.md (added 2026-12-10)
 - [ ] **P2** In-game regression pass after the data update — run `/lh selftest` and `/lh debug` on a caster and a melee character, following docs/TESTING-IN-GAME.md (added 2026-12-07)
 
 ## Infra
@@ -39,6 +36,7 @@ P0 blocking, P1 next, P2 planned, P3 someday.
 ## Open questions
 
 ## Recently completed
+- 2026-12-10: v0.3.0 released — simulator weights, healing/damage split, weapon pairing, whole-gear %, healer Int/Mp5 and caster Hit/Crit cross-checked against Swing Timer/Naowh/SixtySim, alert moved below the roll-NEED text.
 - 2026-12-10: v0.3.0 scoring rework from Reddit feedback (not yet released): simulator-based weights (tools/sim_weights.py → Data/SimWeights.lua, 18 of 28 roles), healing/damage split, off-hand weapon DPS, one-hander + bag off-hand pairing, whole-character percent (threshold 0.5%), per-stat rating conversion, Spell Piercing, CREDITS.md, twice-monthly simulator review routine.
 - 2026-12-10: First daily-review run checked: it fetched the hotfix article (Dec 9 section), found nothing relevant and pushed nothing.
 - 2026-12-09: Weights re-checked against Blizzard's Dec 7 and Dec 8 hotfixes (Dec 7 tuning confirmed live; no Dec 9 section). Nothing changes gear-stat value enough to justify an update; no version bump. WEEKLY-REVIEW.md now points at the rolling hotfix article.

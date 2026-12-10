@@ -2,7 +2,7 @@
 ## Title: |cffd4af37Loot Herald|r
 ## Notes: Tells you when a dungeon drop is an upgrade for your class and role, so you know when to roll Need.
 ## Author: BitDevelopers LLC
-## Version: 0.2.0
+## Version: 0.3.0
 ## SavedVariables: LootHeraldDB
 ## SavedVariablesPerCharacter: LootHeraldCharDB
 ## IconTexture: Interface\Icons\INV_Misc_Bag_10

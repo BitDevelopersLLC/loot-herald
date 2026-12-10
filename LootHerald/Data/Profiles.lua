@@ -31,8 +31,12 @@
 --   for close calls, sim your own character at https://www.wowsims.com/forever/.
 --   `extra` lists the few values that are NOT from the simulator (and why);
 --   they replace the simulator's value for that stat.
---   Profiles with `weights` instead have no simulator preset yet. Those are
---   hand-set from class mechanics and guides, and say where each number came from.
+--   Profiles with `weights` instead have no usable simulator preset. Their
+--   numbers are cross-checked against published WoW Forever simulations
+--   (Swing Timer, Naowh, SixtySim; see CREDITS.md) and set near the middle of
+--   what those sims agree on; `source` says which. All healers are in this
+--   group: the simulator's Priest presets never run out of mana, so they
+--   value Intellect and Mp5 at a tenth of what every mana-limited sim finds.
 --   docs/MAINTENANCE.md describes the twice-monthly simulator review.
 --
 -- If you think a number is wrong, open an issue or pull request, or override
@@ -86,15 +90,17 @@ ns.Profiles = {
         { key = "WARRIOR_PROT", name = "Protection", tree = 3, role = "TANK", sim = true },
     },
     PALADIN = {
-        -- Hand-set (no simulator preset yet). Illumination refunds mana on
-        -- crits, so Crit and Intellect rank high.
-        { key = "PALADIN_HOLY", name = "Holy", tree = 1, role = "HEALER",
-          weights = { HEAL = 1.0, INT = 1.0, MP5 = 2.2, CRIT = 11, HASTE = 5, SPI = 0.15, STA = 0.1 } },
-        -- Hand-set (no simulator preset yet). Forever Protection uses Spell
+        -- Illumination refunds mana on crits, so Crit and Intellect rank high.
+        -- Sims: Int 3.1 / 3.1, Mp5 3.1 / 4.1, Crit 26 / 24 per 1%, Spirit 0.6 / 0.9.
+        { key = "PALADIN_HOLY", name = "Holy", tree = 1, role = "HEALER", source = "Cross-checked: Swing Timer, Naowh and SixtySim Forever sims (Dec 2026)",
+          weights = { HEAL = 1.0, INT = 2.5, MP5 = 2.5, CRIT = 20, HASTE = 10, SPI = 0.5, STA = 0.1 } },
+        -- Hand-set: the simulator's Protection preset has no weights, and the
+        -- published sims score threat only. Forever Protection uses Spell
         -- Power as its damage and threat stat (Soulforge set, Nov 17).
+        -- Expertise follows Naowh (15.5) and the Protection Warrior sim (17.9).
         { key = "PALADIN_PROT", name = "Protection", tree = 2, role = "TANK",
           weights = { STA = 1.0, DEF = 1.2, ARMOR = 0.05, BLOCKVALUE = 0.45, BLOCK = 7, DODGE = 7, PARRY = 7,
-                      SPDMG = 0.8, SPHOLY = 0.8, INT = 0.3, AGI = 0.4, STR = 0.3, HIT = 10, EXPERTISE = 8, CRIT = 4,
+                      SPDMG = 0.8, SPHOLY = 0.8, INT = 0.3, AGI = 0.4, STR = 0.3, HIT = 10, EXPERTISE = 12, CRIT = 4,
                       MP5 = 0.8, DPS = 1.0 } },
         -- Forever Retribution scales with Spell Power and Holy damage but uses
         -- the melee hit cap, so hitCapType is set explicitly.
@@ -111,48 +117,60 @@ ns.Profiles = {
         { key = "ROGUE_SUB", name = "Subtlety", tree = 3, role = "DPS", sim = true, extra = SURVIVAL },
     },
     PRIEST = {
-        { key = "PRIEST_DISC", name = "Discipline", tree = 1, role = "HEALER", sim = true, extra = SURVIVAL },
-        { key = "PRIEST_HOLY", name = "Holy", tree = 2, role = "HEALER", sim = true, extra = SURVIVAL },
+        -- Not the simulator's Priest presets (Int 0.2-0.35, Mp5 0.4-0.6): they
+        -- never run out of mana. tools/sim_weights.py still tracks them, so the
+        -- twice-monthly review notices if they change.
+        -- Disc sims: Int 3.2 / 2.9, Mp5 3.3 / 3.9, Spirit 1.2 / 1.5, Crit 14 / 14.
+        { key = "PRIEST_DISC", name = "Discipline", tree = 1, role = "HEALER", source = "Cross-checked: Swing Timer, Naowh and SixtySim Forever sims (Dec 2026)",
+          weights = { HEAL = 1.0, INT = 2.8, MP5 = 3.3, SPI = 1.2, CRIT = 13, HASTE = 8, STA = 0.1 } },
+        -- Holy sims: Int 4.1 / 3.2, Mp5 7.6 / 4.3, Spirit 3.2 / 1.6, Crit 12 / 16.
+        { key = "PRIEST_HOLY", name = "Holy", tree = 2, role = "HEALER", source = "Cross-checked: Swing Timer, Naowh and SixtySim Forever sims (Dec 2026)",
+          weights = { HEAL = 1.0, INT = 3.0, MP5 = 3.5, SPI = 1.5, CRIT = 12, HASTE = 10, STA = 0.1 } },
         { key = "PRIEST_SHADOW", name = "Shadow", tree = 3, role = "DPS", sim = true, extra = SURVIVAL },
     },
     SHAMAN = {
         { key = "SHAMAN_ELE", name = "Elemental", tree = 1, role = "DPS", sim = true, extra = SURVIVAL },
         -- Strength is the main stat; Mental Dexterity turns Intellect into attack power.
         { key = "SHAMAN_ENH", name = "Enhancement", tree = 2, role = "DPS", sim = true, extra = SURVIVAL },
-        -- Hand-set (no simulator preset yet).
-        { key = "SHAMAN_RESTO", name = "Restoration", tree = 3, role = "HEALER",
-          weights = { HEAL = 1.0, MP5 = 2.2, INT = 0.65, CRIT = 8, SPI = 0.15, STA = 0.1 } },
+        -- Sims: Int 3.7 / 2.0 / 2.0, Mp5 3.1 / 2.5 / 1.5, Crit 18 / 30 / 13,
+        -- Haste 17 / 13, Spirit 1.0 / 0.8 (SixtySim at 2-minute fights).
+        { key = "SHAMAN_RESTO", name = "Restoration", tree = 3, role = "HEALER", source = "Cross-checked: Swing Timer, Naowh and SixtySim Forever sims (Dec 2026)",
+          weights = { HEAL = 1.0, INT = 2.0, MP5 = 2.2, CRIT = 15, HASTE = 12, SPI = 0.7, STA = 0.1 } },
     },
     MAGE = {
-        -- Hand-set (no simulator preset yet). Hit and Crit per NeverFF's
-        -- simulator-based Forever table (updated Nov 24, 2026).
-        { key = "MAGE_ARCANE", name = "Arcane", tree = 1, role = "DPS",
-          weights = { SPDMG = 1.0, SPARCANE = 0.9, SPFROST = 0.5, SPFIRE = 0.5, HIT = 11.9, CRIT = 7.1, HASTE = 7, INT = 0.45,
+        -- No simulator weights yet. Hit and Crit per 1% from the Swing Timer and
+        -- Naowh sims (Arcane Hit 16.5 / 18.8, Fire 18.0 / 14.7, Frost 17.7 / 16.8),
+        -- a little under both. Hit only counts up to the spell cap.
+        { key = "MAGE_ARCANE", name = "Arcane", tree = 1, role = "DPS", source = "Cross-checked: Swing Timer, Naowh and SixtySim Forever sims (Dec 2026)",
+          weights = { SPDMG = 1.0, SPARCANE = 0.9, SPFROST = 0.5, SPFIRE = 0.5, HIT = 15, CRIT = 10, HASTE = 6.5, INT = 0.9,
                       SPI = 0.2, MP5 = 0.8, STA = 0.1 } },
-        { key = "MAGE_FIRE", name = "Fire", tree = 2, role = "DPS",
-          weights = { SPDMG = 1.0, SPFIRE = 1.0, HIT = 10.8, CRIT = 9.5, HASTE = 7, INT = 0.35, SPI = 0.1, MP5 = 0.6, STA = 0.1 } },
-        { key = "MAGE_FROST", name = "Frost", tree = 3, role = "DPS",
-          weights = { SPDMG = 1.0, SPFROST = 1.0, HIT = 10.7, CRIT = 6.8, HASTE = 7, INT = 0.35, SPI = 0.1, MP5 = 0.6, STA = 0.1 } },
+        { key = "MAGE_FIRE", name = "Fire", tree = 2, role = "DPS", source = "Cross-checked: Swing Timer, Naowh and SixtySim Forever sims (Dec 2026)",
+          weights = { SPDMG = 1.0, SPFIRE = 1.0, HIT = 15, CRIT = 11, HASTE = 8, INT = 0.3, SPI = 0.1, MP5 = 0.6, STA = 0.1 } },
+        { key = "MAGE_FROST", name = "Frost", tree = 3, role = "DPS", source = "Cross-checked: Swing Timer, Naowh and SixtySim Forever sims (Dec 2026)",
+          weights = { SPDMG = 1.0, SPFROST = 1.0, HIT = 15, CRIT = 9, HASTE = 9, INT = 0.25, SPI = 0.1, MP5 = 0.6, STA = 0.1 } },
     },
     WARLOCK = {
-        -- Hand-set (no simulator preset yet). Affliction Crit per NeverFF
-        -- (Nov 24, 2026); Hit set to match the other casters' simulated ~11-12.
-        { key = "WARLOCK_AFF", name = "Affliction", tree = 1, role = "DPS",
-          weights = { SPDMG = 1.0, SPSHADOW = 1.0, SPFIRE = 0.1, HIT = 12, CRIT = 7.1, HASTE = 5, INT = 0.3, SPI = 0.15, STA = 0.2 } },
+        -- No simulator weights yet. Per 1% from the Swing Timer and Naowh sims:
+        -- Affliction Hit 6.9 / 5.7 (its DoTs lean less on hit), Crit 10.2 / 10.2;
+        -- Demonology Hit 12.1 / 12.2, Crit 7.8-12.4 / 8; Destruction Hit 13.4 /
+        -- 11.8, Crit 10.0 / 10.2.
+        { key = "WARLOCK_AFF", name = "Affliction", tree = 1, role = "DPS", source = "Cross-checked: Swing Timer, Naowh and SixtySim Forever sims (Dec 2026)",
+          weights = { SPDMG = 1.0, SPSHADOW = 1.0, SPFIRE = 0.1, HIT = 7, CRIT = 10, HASTE = 8, INT = 0.3, SPI = 0.15, STA = 0.2 } },
         -- Forever Demonology deals Fire or Shadow depending on the Brand chosen.
-        { key = "WARLOCK_DEMO", name = "Demonology", tree = 2, role = "DPS",
-          weights = { SPDMG = 1.0, SPSHADOW = 0.6, SPFIRE = 0.6, HIT = 12, CRIT = 7, HASTE = 6, INT = 0.3, SPI = 0.1, STA = 0.25 } },
-        { key = "WARLOCK_DESTRO", name = "Destruction", tree = 3, role = "DPS",
-          weights = { SPDMG = 1.0, SPSHADOW = 0.6, SPFIRE = 0.7, HIT = 12, CRIT = 7, HASTE = 7, INT = 0.3, SPI = 0.1, STA = 0.2 } },
+        { key = "WARLOCK_DEMO", name = "Demonology", tree = 2, role = "DPS", source = "Cross-checked: Swing Timer, Naowh and SixtySim Forever sims (Dec 2026)",
+          weights = { SPDMG = 1.0, SPSHADOW = 0.6, SPFIRE = 0.6, HIT = 12, CRIT = 8.5, HASTE = 5, INT = 0.3, SPI = 0.1, STA = 0.25 } },
+        { key = "WARLOCK_DESTRO", name = "Destruction", tree = 3, role = "DPS", source = "Cross-checked: Swing Timer, Naowh and SixtySim Forever sims (Dec 2026)",
+          weights = { SPDMG = 1.0, SPSHADOW = 0.6, SPFIRE = 0.7, HIT = 12, CRIT = 10, HASTE = 7, INT = 0.4, SPI = 0.1, STA = 0.2 } },
     },
     DRUID = {
         { key = "DRUID_BALANCE", name = "Balance", tree = 1, role = "DPS", sim = true, extra = SURVIVAL },
         -- Forever feral paws hit for the weapon's DPS, so weapon DPS counts.
         { key = "DRUID_FERAL_CAT", name = "Feral (Cat)", tree = 2, role = "DPS", default = true, sim = true, extra = SURVIVAL },
         { key = "DRUID_FERAL_BEAR", name = "Feral (Bear)", tree = 2, role = "TANK", aliases = { "Guardian" }, sim = true },
-        -- Hand-set (no simulator preset yet).
-        { key = "DRUID_RESTO", name = "Restoration", tree = 3, role = "HEALER",
-          weights = { HEAL = 1.0, MP5 = 2.3, SPI = 0.55, INT = 0.6, CRIT = 5, STA = 0.1 } },
+        -- Sims: Int 2.8 / 1.7, Mp5 1.8 / 2.4, Crit 13 / 10, Haste 13,
+        -- Spirit 6.1 / 1.0 (Spirit also powers Bloom; the 6.1 is one sim's outlier).
+        { key = "DRUID_RESTO", name = "Restoration", tree = 3, role = "HEALER", source = "Cross-checked: Swing Timer, Naowh and SixtySim Forever sims (Dec 2026)",
+          weights = { HEAL = 1.0, INT = 1.8, MP5 = 2.0, SPI = 1.0, CRIT = 10, HASTE = 8, STA = 0.1 } },
     },
 }
 
@@ -161,7 +179,7 @@ ns.GenericProfiles = {
     { key = "GENERIC_TANK", name = "Tank", role = "TANK",
       weights = { STA = 1.0, ARMOR = 0.05, DEF = 1.1, DODGE = 7, PARRY = 6, BLOCK = 5, BLOCKVALUE = 0.35, AGI = 0.6, STR = 0.5, HIT = 7, EXPERTISE = 10 } },
     { key = "GENERIC_HEALER", name = "Healer", role = "HEALER",
-      weights = { HEAL = 1.0, INT = 0.5, SPI = 0.3, MP5 = 1.0, CRIT = 6, STA = 0.1 } },
+      weights = { HEAL = 1.0, INT = 2.0, SPI = 0.7, MP5 = 2.2, CRIT = 12, HASTE = 8, STA = 0.1 } },
     { key = "GENERIC_MELEE", name = "Melee Damage", role = "DPS",
       weights = { STR = 1.0, AGI = 0.8, AP = 0.5, CRIT = 14, HIT = 12, EXPERTISE = 12, STA = 0.1, DPS = 6.0, OHDPS = 1.5 } },
     { key = "GENERIC_RANGED", name = "Ranged Damage", role = "DPS",

@@ -48,7 +48,7 @@ Shift-click items into `/lh debug [item]` and check:
 - [ ] `/lh test` shows three themed alerts. Dragging moves them, and the position is saved after `/reload`.
 - [ ] `/lh options` opens the settings panel. The checkboxes save.
 
-## 7. v0.3.0 scoring changes (check before releasing v0.3.0)
+## 7. v0.3.0 scoring changes (check after updating to v0.3.0)
 - [ ] **The screenshot case.** Resto Druid holding Hefty Battlehammer of
       Healing: `/lh check` Jagged Star of Magic. The why line reads
       **-20 Healing** (not "-34 Healing, +14 Spell Power"), and the Balance
@@ -67,7 +67,14 @@ Shift-click items into `/lh debug [item]` and check:
 - [ ] **Dual wield:** on a Rogue or Fury Warrior, `/lh check` an off-hand
       weapon. `/lh debug` shows its weapon DPS weighted as "Off-hand" (OHDPS).
 - [ ] `/lh weights` on a simulated spec (e.g. Fury) says "From the WoW Forever
-      simulator", and on a hand-set one (e.g. Fire Mage) says "Hand-set".
+      simulator", and on a healer, Mage or Warlock it says "Cross-checked:
+      Swing Timer, Naowh and SixtySim Forever sims".
+- [ ] **Healers:** on a healer, `/lh check` an item with lots of Intellect
+      against one with a little more Healing. Intellect now counts for about
+      2-3 Healing a point (it was 0.6-1.0).
+- [ ] **Alert position:** `/lh reset` (or Settings > Reset alert position),
+      then `/lh test`. The first alert starts below the game's green
+      "roll NEED!" text instead of under it.
 - [ ] `/lh weight SP 1` says spell power is split and sets HEAL or SPDMG.
 - [ ] Settings: the Upgrade threshold reads "0.5% of your gear" and steps by 0.1.
 - [ ] An item with "Decreases the magical resistances of your spell targets"
