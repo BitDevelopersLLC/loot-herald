@@ -13,6 +13,7 @@
 
 Core\Init.lua
 
+Data\SimWeights.lua
 Data\Profiles.lua
 Data\ClassRules.lua
 Data\TooltipPatterns.lua

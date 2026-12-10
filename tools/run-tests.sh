@@ -16,5 +16,5 @@ fi
 echo "== Lua tests ($LUA - WoW uses Lua 5.1)"
 "$LUA" tests/run_tests.lua
 
-echo "== Python tests (game watcher)"
+echo "== Python tests (game watcher, simulator weights)"
 python3 -m unittest discover -s tests -p "test_*.py"

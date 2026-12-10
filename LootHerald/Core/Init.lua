@@ -16,7 +16,10 @@ ns.defaults = {
     enabled = true,
     onlyInInstances = true,   -- only judge rolls inside dungeons (and raids, see below)
     includeRaids = true,
-    threshold = 3,            -- percent: >= +threshold is an upgrade, within +/-threshold is "about equal"
+    -- Percent of your whole equipped gear's value for your role: at least
+    -- +threshold is an Upgrade, within +/-threshold is About Equal. One slot is
+    -- roughly 1/16 of your gear, so +0.5% is a clear gain in that slot.
+    threshold = 0.5,
     alertOnEqual = true,      -- "better or equal" -> equal items alert too
     alertOffSpec = true,      -- tell me when it's an upgrade for another spec/role of my class
     alertOnUnscored = true,   -- items with Use:/proc effects we can't score
@@ -64,7 +67,7 @@ ns.charDefaults = {
 
 -- Saved-settings format version. Bump it and add a step to MigrateDB when a
 -- default that players may already have saved changes meaning.
-ns.DB_VERSION = 2
+ns.DB_VERSION = 3
 
 -- Upgrade saved settings from older versions of the addon. ApplyDefaults only
 -- fills in missing keys, so a changed default never reaches existing players
@@ -75,6 +78,20 @@ function ns.MigrateDB(db)
         -- 0.2.0: hit caps changed from the Vanilla 9/16 to Forever's 8/17.
         if db.hitCapMelee == 9 then db.hitCapMelee = 8 end
         if db.hitCapSpell == 16 then db.hitCapSpell = 17 end
+    end
+    if version < 3 then
+        -- 0.3.0: the percent is a share of the whole character, not of one
+        -- slot, so the old 3% default would hide most real upgrades.
+        if db.threshold == 3 then db.threshold = 0.5 end
+        -- 0.3.0: "Spell Power" (SP) is split into Healing and Spell Damage.
+        -- A player's own SP weight carries over to both.
+        for _, custom in pairs(db.customWeights or {}) do
+            if type(custom) == "table" and custom.SP then
+                custom.HEAL = custom.HEAL or custom.SP
+                custom.SPDMG = custom.SPDMG or custom.SP
+                custom.SP = nil
+            end
+        end
     end
     db.dbVersion = ns.DB_VERSION
     return db
@@ -122,8 +139,13 @@ ns.VERDICT_COLORS = {
     NOT_USABLE = "9d9d9d",
 }
 
+-- "+14%", "+1.8%", "-0.4%". Small changes keep one decimal, since a whole
+-- character's percent is usually small; "+2.0%" is shortened to "+2%".
 function ns.FormatPct(pct)
     if not pct then return "" end
-    local sign = pct >= 0 and "+" or ""
-    return string.format("%s%.0f%%", sign, pct)
+    local sign = pct >= 0 and "+" or "-"
+    local a = math.abs(pct)
+    local text = (a < 10) and string.format("%.1f", a) or string.format("%.0f", a)
+    text = text:gsub("%.0$", "")
+    return sign .. text .. "%"
 end

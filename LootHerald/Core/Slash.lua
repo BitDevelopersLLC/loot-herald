@@ -19,7 +19,9 @@ function ns.RunTest()
     -- A sample "why" from the role's three most important stats.
     local top = {}
     for stat, w in pairs(profile.weights) do
-        if w > 0 and not ns.PERCENT_STAT[stat] and stat ~= "DPS" and stat ~= "RDPS" then top[#top + 1] = { stat = stat, w = w } end
+        if w > 0 and not ns.PERCENT_STAT[stat] and stat ~= "DPS" and stat ~= "OHDPS" and stat ~= "RDPS" then
+            top[#top + 1] = { stat = stat, w = w }
+        end
     end
     table.sort(top, function(a, b) return a.w > b.w end)
     local diff = {}
@@ -31,13 +33,13 @@ function ns.RunTest()
 
     local up = {}
     for k, v in pairs(base) do up[k] = v end
-    up.display, up.verdict, up.pct, up.replaced = "UPGRADE", "UPGRADE", 12.4, { sample }
+    up.display, up.verdict, up.pct, up.replaced = "UPGRADE", "UPGRADE", 1.8, { sample }
     up.groupWants = { { name = "Example", classFile = "ROGUE", className = "Rogue", profile = { name = "Combat" } } }
     ns.Alert.Show(up, { rollID = -1, rollTime = 30000, test = true })
 
     local eq = {}
     for k, v in pairs(base) do eq[k] = v end
-    eq.display, eq.verdict, eq.pct, eq.replaced = "EQUAL", "EQUAL", 1.2, { sample }
+    eq.display, eq.verdict, eq.pct, eq.replaced = "EQUAL", "EQUAL", 0.2, { sample }
     eq.bindNote = ns.Judge.BindNote(ns.Judge.BIND_EQUIP, false)
     ns.Alert.Show(eq, { rollID = -2, rollTime = 30000, test = true })
 
@@ -48,8 +50,8 @@ function ns.RunTest()
     if others[1] then
         local off = {}
         for k, v in pairs(base) do off[k] = v end
-        off.display, off.verdict, off.pct = "OFFSPEC", "DOWNGRADE", -8
-        off.offspec = { { profile = others[1], pct = 9 } }
+        off.display, off.verdict, off.pct = "OFFSPEC", "DOWNGRADE", -1.1
+        off.offspec = { { profile = others[1], pct = 1.4 } }
         ns.Alert.Show(off, { rollID = -3, rollTime = 30000, test = true })
     end
     ns.Print("Showing test alerts. Drag one to move them all.")
@@ -87,6 +89,12 @@ local function PrintWeights()
     for k in pairs(w) do keys[#keys + 1] = k end
     table.sort(keys, function(a, b) return w[a] > w[b] end)
     ns.Print("Weights for %s (|cff66b3ff*|r = your override):", ns.Role.LabelWithRole(profile))
+    if profile.sim and ns.SIM_SOURCE then
+        print(string.format("  From the WoW Forever simulator (%s, %s preset, %s); pre-raid gear.",
+            ns.SIM_SOURCE.repo, profile.simPreset or "?", ns.SIM_SOURCE.date))
+    else
+        print("  Hand-set: the simulator has no preset for this spec yet.")
+    end
     for _, k in ipairs(keys) do
         if w[k] ~= 0 then
             print(string.format("  %-10s %6.3f %s  %s", k, w[k], custom[k] and "|cff66b3ff*|r" or " ", ns.STAT_LABELS[k] or ""))
@@ -102,6 +110,11 @@ local function SetWeight(args)
         return
     end
     stat = stat:upper()
+    if stat == "SP" then
+        -- Spell power is two stats now; set the one this role uses.
+        stat = (profile.role == "HEALER") and "HEAL" or "SPDMG"
+        ns.Print("Spell power is split into HEAL (healing) and SPDMG (spell damage); setting %s.", stat)
+    end
     ns.db.customWeights[profile.key] = ns.db.customWeights[profile.key] or {}
     local custom = ns.db.customWeights[profile.key]
     if stat == "RESET" then
@@ -111,7 +124,10 @@ local function SetWeight(args)
         return
     end
     if not ns.STAT_LABELS[stat] then
-        ns.Print("Unknown stat %s. Known: STR AGI STA INT SPI ARMOR AP RAP SP HEAL SPDMG SPFIRE SPFROST SPSHADOW SPARCANE SPNATURE SPHOLY MP5 HP5 HIT CRIT DEF DODGE PARRY BLOCK BLOCKVALUE EXPERTISE HASTE DPS RDPS", stat)
+        local known = {}
+        for k in pairs(ns.STAT_LABELS) do known[#known + 1] = k end
+        table.sort(known)
+        ns.Print("Unknown stat %s. Known: %s", stat, table.concat(known, " "))
         return
     end
     local n = tonumber(value)

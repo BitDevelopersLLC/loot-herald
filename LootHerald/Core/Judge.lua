@@ -47,7 +47,7 @@ end
 
 local function PctText(res)
     if res.emptySlot then return "fills an empty slot" end
-    return ns.FormatPct(res.pct)
+    return ns.FormatPct(res.pct) .. " overall"
 end
 
 -- Headline + advice used by the alert frame.
@@ -142,7 +142,7 @@ function Judge.AnnounceText(res)
     if d ~= "UPGRADE" and d ~= "EQUAL" then return nil end
     local verdict
     if d == "UPGRADE" then
-        verdict = res.emptySlot and "fills an empty slot" or (ns.FormatPct(res.pct) .. " upgrade")
+        verdict = res.emptySlot and "fills an empty slot" or (ns.FormatPct(res.pct) .. " overall upgrade")
     else
         verdict = "about equal (" .. ns.FormatPct(res.pct) .. ")"
     end
@@ -164,15 +164,28 @@ end
 -- ---------------------------------------------------------------------------
 Judge.SHARE_THRESHOLD = 0.5
 
+-- PURE: the highest score any class profile gives these stats.
+function Judge.BestScore(stats)
+    local best = 0
+    for _, list in pairs(ns.Profiles) do
+        for _, p in ipairs(list) do
+            local s = ns.Scoring.Score(stats, p.weights)
+            if s > best then best = s end
+        end
+    end
+    return best
+end
+
 -- PURE: does a player of this class/level/role want an item with these stats?
 -- Returns the profile that wants it most, or nil.
 function Judge.MemberWants(stats, equipLoc, classID, subclassID, classFile, level, role)
     local ok = ns.Compare.CheckUsable(classFile, level, equipLoc, classID, subclassID, true)
     if not ok then return nil end
     local bestProfile, bestShare
+    local top = Judge.BestScore(stats)
     for _, p in ipairs(ns.Role.GetClassProfiles(classFile)) do
         if not role or p.role == role then
-            local share = ns.Scoring.Share(stats, p.weights, ns.MAX_WEIGHTS)
+            local share = ns.Scoring.Share(stats, p.weights, top)
             if share >= Judge.SHARE_THRESHOLD and (not bestShare or share > bestShare) then
                 bestProfile, bestShare = p, share
             end

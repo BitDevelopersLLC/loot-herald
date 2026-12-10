@@ -34,10 +34,18 @@ function Scoring.Breakdown(stats, weights)
 end
 
 -- Percent change from the equipped score to the new score.
+-- With `baseline` (the score of everything the player has equipped) the
+-- change is a share of the whole character: +2 points on a 100-point
+-- character is +2%, however small the slot. Without it, it's a share of the
+-- replaced item alone.
 -- Second return is true when there is no baseline (empty slot or an equipped
 -- item that is worth nothing to this role).
-function Scoring.PercentChange(newScore, oldScore)
-    if (oldScore or 0) <= EPSILON then
+function Scoring.PercentChange(newScore, oldScore, baseline)
+    local noBase = (oldScore or 0) <= EPSILON
+    if baseline and baseline > EPSILON then
+        return ((newScore or 0) - (oldScore or 0)) / baseline * 100, noBase
+    end
+    if noBase then
         if (newScore or 0) > EPSILON then return 100, true end
         return 0, true
     end
@@ -120,12 +128,12 @@ function Scoring.StatDiff(newStats, oldStats, weights)
     return rows
 end
 
--- How much a role values an item compared with the role that values each of
--- its stats the most (0..1). Used to guess who else in the group wants it.
-function Scoring.Share(stats, weights, maxWeights)
-    local denom = Scoring.Score(stats, maxWeights)
-    if denom <= EPSILON then return 0 end
-    return Scoring.Score(stats, weights) / denom
+-- How much a role values an item compared with the profile that values it
+-- the most (0..1). `bestScore` is that profile's score for the item. Used to
+-- guess who else in the group wants it.
+function Scoring.Share(stats, weights, bestScore)
+    if not bestScore or bestScore <= EPSILON then return 0 end
+    return math.min(1, Scoring.Score(stats, weights) / bestScore)
 end
 
 -- Merge the user's custom weights on top of a profile's built-in weights.

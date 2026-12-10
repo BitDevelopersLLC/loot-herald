@@ -38,6 +38,11 @@ ns.TooltipPatterns = {
     { pattern = "^%+(%d+) Spell Power", stat = "SP" },
     { pattern = "^%+(%d+) Healing Spells", stat = "HEAL" },
     { pattern = "^%+(%d+) (%a+) Spell Damage", school = true, swap = true },
+    -- Spell penetration. Forever calls the stat "Spell Piercing"; the item
+    -- wording is still unconfirmed in game, so both forms are read.
+    { pattern = "Decreases the magical resistances of your spell targets by (%d+)", stat = "SPPEN", equip = true },
+    { pattern = "[Ss]pell [Pp]iercing[%a ]* by (%d+)", stat = "SPPEN", equip = true },
+    { pattern = "^%+(%d+) Spell Piercing", stat = "SPPEN" },
 
     -- Hit / crit (merged in WoW Forever: one Hit stat, one Crit stat)
     -- One pattern each covers "by 2.0%", "with spells by 1%" and

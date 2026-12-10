@@ -105,7 +105,7 @@ function Options.Create()
 
     y = y - 8
     MakeStepper(panel, y, "Upgrade threshold", function() return ns.db.threshold end,
-        function(v) ns.db.threshold = v end, 1, 0, 25, "%d%%")
+        function(v) ns.db.threshold = v end, 0.1, 0, 5, "%.1f%% of your gear")
     y = y - 30
     MakeStepper(panel, y, "Alert size", function() return ns.db.alertScale end,
         function(v) ns.db.alertScale = v ns.Alert.RestorePosition() end, 0.1, 0.6, 2.0, "%.1f")
@@ -123,8 +123,8 @@ function Options.Create()
     help:SetWidth(560)
     help:SetJustifyH("LEFT")
     help:SetText("Drag an alert to move it. Commands: /lh role, /lh test, /lh check <item>, /lh debug <item>, "
-        .. "/lh weights, /lh weight <STAT> <value>, /lh history. Upgrade threshold: an item at least this much "
-        .. "better is an Upgrade; within this much either way it is About Equal.")
+        .. "/lh weights, /lh weight <STAT> <value>, /lh history. Upgrade threshold: an item that adds at least "
+        .. "this share of your whole gear's value is an Upgrade; within this much either way it is About Equal.")
 
     panel:SetScript("OnShow", Refresh)
 

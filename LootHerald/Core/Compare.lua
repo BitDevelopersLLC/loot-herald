@@ -81,33 +81,123 @@ function Compare.CheckUsable(classFile, level, equipLoc, classID, subclassID, re
     return true
 end
 
+-- PURE: an item's stats as they count in one hand. Weapon DPS in the off
+-- hand is OHDPS (worth far less: off-hand swings deal half damage, and most
+-- abilities use the main hand); in any other slot it stays DPS.
+function Compare.HandStats(stats, slot)
+    if slot ~= OFFHAND or not stats or not stats.DPS then return stats or {} end
+    local out = {}
+    for k, v in pairs(stats) do out[k] = v end
+    out.OHDPS = (out.OHDPS or 0) + out.DPS
+    out.DPS = nil
+    return out
+end
+
+local MAINHAND_LOCS = { INVTYPE_WEAPON = true, INVTYPE_WEAPONMAINHAND = true }
+
+-- GAME: every item link in the player's bags (backpack and the four bags).
+function Compare.BagLinks()
+    local out = {}
+    local numSlots = C_Container and C_Container.GetContainerNumSlots
+    local getLink = C_Container and C_Container.GetContainerItemLink
+    if not (numSlots and getLink) then return out end
+    for bag = 0, (NUM_BAG_SLOTS or 4) do
+        local ok, n = pcall(numSlots, bag)
+        if ok and type(n) == "number" then
+            for slot = 1, n do
+                local okLink, link = pcall(getLink, bag, slot)
+                if okLink and type(link) == "string" then out[#out + 1] = link end
+            end
+        end
+    end
+    return out
+end
+
+-- The best item in the bags to hold in `slot` next to a new weapon, for this
+-- profile. `locs` says which equip locations fit. Returns link, stats.
+function Compare.BestBagPartner(slot, locs, weights, classFile, level)
+    local best, bestStats, bestScore
+    for _, link in ipairs(Compare.BagLinks()) do
+        local _, loc, _, classID, subclassID = Compare.ItemInstant(link)
+        if loc and locs[loc] and Compare.CheckUsable(classFile, level, loc, classID, subclassID, false) then
+            local stats = Compare.HandStats(ns.ItemReader.GetStats(link, loc).stats, slot)
+            local score = ns.Scoring.Score(stats, weights)
+            if score > 0 and (not bestScore or score > bestScore) then
+                best, bestStats, bestScore = link, stats, score
+            end
+        end
+    end
+    return best, bestStats
+end
+
 -- Which equipped slots should a new item be compared with?
--- Returns sets (or nil) and an optional note.
-function Compare.CandidateSets(equipLoc, classFile)
+-- Returns a list of plans (or nil) and an optional note. A plan:
+--   slots   = equipped slots the new item (and its partner) would replace
+--   newSlot = the slot the new item goes in
+--   partner = { link, stats } from the bags that goes in the other hand
+--             (a one-hander needs an off-hand to stand up to a two-hander)
+function Compare.CandidateSets(equipLoc, classFile, weights, level)
     local mhLoc = EquippedLoc(MAINHAND)
     local mhIs2H = (mhLoc == "INVTYPE_2HWEAPON")
+    local function plan(slots, newSlot, partner) return { slots = slots, newSlot = newSlot, partner = partner } end
 
     if equipLoc == "INVTYPE_2HWEAPON" then
-        return { { MAINHAND, OFFHAND } }
+        return { plan({ MAINHAND, OFFHAND }, MAINHAND) }
     end
     if OFFHAND_LOCS[equipLoc] then
-        if mhIs2H then return nil, "You're using a two-handed weapon" end
-        return { { OFFHAND } }
-    end
-    if equipLoc == "INVTYPE_WEAPON" or equipLoc == "INVTYPE_WEAPONMAINHAND" then
-        if mhIs2H then
-            return { { MAINHAND } }, "Compared with your two-handed weapon"
+        if not mhIs2H then return { plan({ OFFHAND }, OFFHAND) } end
+        local link, stats = Compare.BestBagPartner(MAINHAND, MAINHAND_LOCS, weights or {}, classFile, level)
+        if not link then
+            return nil, "You're using a two-handed weapon and have no one-hander in your bags to pair it with"
         end
-        local sets = { { MAINHAND } }
+        return { plan({ MAINHAND }, OFFHAND, { link = link, stats = stats }) },
+            "Paired with " .. link .. " from your bags, against your two-hander"
+    end
+    if MAINHAND_LOCS[equipLoc] then
+        if mhIs2H then
+            local locs = { INVTYPE_SHIELD = true, INVTYPE_HOLDABLE = true, INVTYPE_WEAPONOFFHAND = true }
+            if ns.CAN_DUAL_WIELD[classFile] then locs.INVTYPE_WEAPON = true end
+            if not ns.CAN_SHIELD[classFile] then locs.INVTYPE_SHIELD = nil end
+            local link, stats = Compare.BestBagPartner(OFFHAND, locs, weights or {}, classFile, level)
+            if link then
+                return { plan({ MAINHAND }, MAINHAND, { link = link, stats = stats }) },
+                    "Paired with " .. link .. " from your bags, against your two-hander"
+            end
+            return { plan({ MAINHAND }, MAINHAND) },
+                "Compared with your two-hander, with an empty off hand (no off-hand item in your bags)"
+        end
+        local plans = { plan({ MAINHAND }, MAINHAND) }
         if equipLoc == "INVTYPE_WEAPON" and ns.CAN_DUAL_WIELD[classFile] then
             local ohLoc = EquippedLoc(OFFHAND)
             if ohLoc == nil or ONEHAND_WEAPON_LOCS[ohLoc] then
-                sets[#sets + 1] = { OFFHAND }
+                plans[#plans + 1] = plan({ OFFHAND }, OFFHAND)
             end
         end
-        return sets
+        return plans
     end
-    return SIMPLE[equipLoc]
+    local sets = SIMPLE[equipLoc]
+    if not sets then return nil end
+    local plans = {}
+    for _, set in ipairs(sets) do plans[#plans + 1] = plan(set, set[1]) end
+    return plans
+end
+
+-- Score of everything the player has equipped (each item counted in its own
+-- hand). Verdicts are a share of this, so "+2%" means 2% of your whole gear's
+-- value for this role, not 2% of one slot.
+function Compare.CharacterScore(weights)
+    local total = 0
+    for slot = HEAD, RANGED do
+        if slot ~= 4 then -- shirt
+            local link = EquippedLink(slot)
+            if link then
+                local _, loc = Compare.ItemInstant(link)
+                local stats = Compare.HandStats(ns.ItemReader.GetStats(link, loc).stats, slot)
+                total = total + ns.Scoring.Score(stats, weights)
+            end
+        end
+    end
+    return total
 end
 
 -- Hit cap (%) for a profile, or false when the hit cap option is off.
@@ -188,9 +278,9 @@ function Compare.Evaluate(link, profile, weights, opts)
         return res
     end
 
-    local sets, note = Compare.CandidateSets(equipLoc, classFile)
+    local plans, note = Compare.CandidateSets(equipLoc, classFile, weights, level)
     res.note = note
-    if not sets then
+    if not plans then
         res.verdict, res.reason = "NONE", note
         return res
     end
@@ -210,10 +300,11 @@ function Compare.Evaluate(link, profile, weights, opts)
     local gearExp = expSoft and (opts.gearExpertise or Compare.EquippedExpertise()) or 0
 
     local S = ns.Scoring
+    local charScore = opts.characterScore or Compare.CharacterScore(weights)
     local best
-    for _, set in ipairs(sets) do
+    for _, p in ipairs(plans) do
         local oldStats, links, empty, special = {}, {}, true, false
-        for _, slot in ipairs(set) do
+        for _, slot in ipairs(p.slots) do
             local eq = EquippedLink(slot)
             if eq then
                 empty = false
@@ -221,14 +312,18 @@ function Compare.Evaluate(link, profile, weights, opts)
                 if eq == link then res.isEquipped = true end
                 local _, eqLoc = Compare.ItemInstant(eq)
                 local eqInfo = ns.ItemReader.GetStats(eq, eqLoc)
-                S.AddStats(oldStats, eqInfo.stats)
+                S.AddStats(oldStats, Compare.HandStats(eqInfo.stats, slot))
                 if #eqInfo.specials > 0 then special = true end
             end
         end
-        local newEff, oldEff, capped = info.stats, oldStats, false
+        local newStats = Compare.HandStats(info.stats, p.newSlot)
+        if p.partner then
+            newStats = S.AddStats(S.AddStats({}, newStats), p.partner.stats)
+        end
+        local newEff, oldEff, capped = newStats, oldStats, false
         if cap then
             local baseHit = gearHit - (oldStats.HIT or 0)
-            newEff, capped = S.ApplyHitCap(info.stats, baseHit, cap)
+            newEff, capped = S.ApplyHitCap(newStats, baseHit, cap)
             oldEff = S.ApplyHitCap(oldStats, baseHit, cap)
         end
         local expCapped = false
@@ -238,11 +333,12 @@ function Compare.Evaluate(link, profile, weights, opts)
             oldEff = S.ApplyExpertiseCap(oldEff, baseExp, expSoft, expHard, expOver)
         end
         local newScore, old = S.Score(newEff, weights), S.Score(oldEff, weights)
-        local pct, noBase = S.PercentChange(newScore, old)
+        local pct, noBase = S.PercentChange(newScore, old, charScore)
+        local slotPct = S.PercentChange(newScore, old)
         if not best or pct > best.pct then
-            best = { pct = pct, old = old, new = newScore, links = links, empty = empty, noBase = noBase,
-                     slot = set[1], special = special, newEff = newEff, oldEff = oldEff, capped = capped,
-                     expCapped = expCapped }
+            best = { pct = pct, slotPct = slotPct, old = old, new = newScore, links = links, empty = empty,
+                     noBase = noBase, slot = p.slots[1], special = special, newEff = newEff, oldEff = oldEff,
+                     capped = capped, expCapped = expCapped, partner = p.partner and p.partner.link }
         end
     end
 
@@ -251,13 +347,15 @@ function Compare.Evaluate(link, profile, weights, opts)
     res.emptySlot, res.slotName, res.replacedHasSpecial = best.empty, Compare.SLOT_NAMES[best.slot], best.special
     res.diff = S.StatDiff(best.newEff, best.oldEff, weights)
     res.hitCapped = best.capped
+    res.partner = best.partner
     res.expertiseCapped = best.expCapped
 
-    local threshold = opts.threshold or (ns.db and ns.db.threshold) or 3
+    local threshold = opts.threshold or (ns.db and ns.db.threshold) or 0.5
     res.verdict = ns.Scoring.Classify(best.pct, threshold, best.noBase, newScore)
 
     -- Effects we can't put a number on (Use:, Chance on hit:, unusual Equip:).
-    if #res.specials > 0 and (res.verdict == "NONE" or (res.verdict == "DOWNGRADE" and best.pct > -25)) then
+    -- (A modest loss on the slot itself might be made up by the effect.)
+    if #res.specials > 0 and (res.verdict == "NONE" or (res.verdict == "DOWNGRADE" and best.slotPct > -25)) then
         res.verdict = "REVIEW"
         res.reason = "Has an effect Loot Herald can't score - read the tooltip"
     end

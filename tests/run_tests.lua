@@ -47,6 +47,12 @@ C_TooltipInfo = {
     end,
 }
 
+local BAGS = {}       -- list of links in the bags
+C_Container = {
+    GetContainerNumSlots = function(bag) return bag == 0 and #BAGS or 0 end,
+    GetContainerItemLink = function(bag, slot) return bag == 0 and BAGS[slot] or nil end,
+}
+
 local function item(link, loc, class, sub, api, tip)
     ITEMS[link] = { loc = loc, class = class, sub = sub, api = api or {}, tip = tip or {} }
     return link
@@ -58,7 +64,7 @@ local ARMOR, WEAPON = 4, 2
 -- ---------------------------------------------------------------------------
 local ns = {}
 local LOGIC = {
-    "Core/Init.lua", "Data/Profiles.lua", "Data/ClassRules.lua", "Data/TooltipPatterns.lua",
+    "Core/Init.lua", "Data/SimWeights.lua", "Data/Profiles.lua", "Data/ClassRules.lua", "Data/TooltipPatterns.lua",
     "Core/Scoring.lua", "Core/ItemReader.lua", "Core/Compare.lua", "Core/Role.lua", "Core/Judge.lua", "Core/Announce.lua", "Core/SelfTest.lua",
 }
 for _, f in ipairs(LOGIC) do
@@ -106,7 +112,7 @@ do
     local resto = ns.Role.FindProfile("DRUID", "DRUID_RESTO")
     eq(resto.weights.HEAL, 1.0, "resto HEAL weight")
     eq(ns.Role.FindProfile("MAGE", "MAGE_FIRE").weights.HEAL, 0, "mage gets nothing from healing-only gear")
-    eq(ns.Role.FindProfile("MAGE", "MAGE_FIRE").weights.SPDMG, 1.0, "mage SPDMG = SP")
+    eq(ns.Role.FindProfile("MAGE", "MAGE_FIRE").weights.SPDMG, 1.0, "mage values spell damage")
     eq(resto.weights.SPDMG, 0, "healer gets nothing from damage-only gear")
 end
 
@@ -155,8 +161,9 @@ end
 -- ---------------------------------------------------------------------------
 do
     local s = ns.ItemReader.Merge({ ITEM_MOD_SPELL_POWER_SHORT = 20, ITEM_MOD_STAMINA_SHORT = 5 }, { HEAL = 20, STA = 5, MP5 = 3 })
-    eq(s.SP, 20, "API spell power kept")
-    eq(s.HEAL, nil, "tooltip healing skipped when API reported spell family")
+    eq(s.HEAL, 20, "API spell power counts as healing (tooltip healing not added again)")
+    eq(s.SPDMG, 20, "API spell power counts as spell damage")
+    eq(s.SP, nil, "spell power is split, not kept as SP")
     eq(s.STA, 5, "stamina not doubled")
     eq(s.MP5, 3, "tooltip mp5 added")
     local r = ns.ItemReader.Merge({ ITEM_MOD_HIT_RATING_SHORT = 20 }, {})
@@ -211,6 +218,7 @@ end
 -- ---------------------------------------------------------------------------
 local function reset(class, localized, level)
     for k in pairs(EQUIPPED) do EQUIPPED[k] = nil end
+    for k in pairs(BAGS) do BAGS[k] = nil end
     PLAYER.class, PLAYER.localized, PLAYER.level = class, localized, level or 60
     ns.ItemReader.ClearCache()
 end
@@ -339,8 +347,9 @@ do -- Pure helpers
     local same = S.ApplyHitCap({ HIT = 1 }, 2, 9)
     eq(same.HIT, 1, "hit cap: under cap untouched")
     eq(S.ApplyHitCap({ HIT = 2 }, 12, 9).HIT, 0, "hit cap: already over cap")
-    near(S.Share({ STR = 10 }, ns.Role.FindProfile("WARRIOR", "WARRIOR_ARMS").weights, ns.MAX_WEIGHTS), 1, "share: STR is fully an arms stat")
-    eq(S.Share({}, {}, ns.MAX_WEIGHTS), 0, "share: empty item")
+    local arms = ns.Role.FindProfile("WARRIOR", "WARRIOR_ARMS").weights
+    near(S.Share({ STR = 10 }, arms, ns.Judge.BestScore({ STR = 10 })), 1, "share: STR is fully an arms stat")
+    eq(S.Share({}, {}, ns.Judge.BestScore({})), 0, "share: empty item")
 
     eq(ns.Judge.BindNote(ns.Judge.BIND_EQUIP, false) ~= nil, true, "bind note for BoE")
     eq(ns.Judge.BindNote(ns.Judge.BIND_PICKUP, true), nil, "no bind note for BoP")
@@ -370,10 +379,11 @@ do -- Hit cap in a real comparison
     local hitRing = item("hitRing", "INVTYPE_FINGER", ARMOR, 0, { ITEM_MOD_HIT_RATING_SHORT = 3 })
     local capped = evaluate(hitRing, "ROGUE_COMBAT")
     eq(capped.hitCapped, true, "rogue at 7% hit: ring's hit is capped")
-    near(capped.newScore, 17, "only 1% hit counts (17 per %)")
+    local hitW = ns.Role.FindProfile("ROGUE", "ROGUE_COMBAT").weights.HIT
+    near(capped.newScore, hitW, "only 1% hit counts")
     ns.db.hitCap = false
     local uncapped = evaluate(hitRing, "ROGUE_COMBAT")
-    near(uncapped.newScore, 51, "cap off: all 3% count")
+    near(uncapped.newScore, 3 * hitW, "cap off: all 3% count")
     ns.db.hitCap = true
     eq(ns.Compare.EquippedHit(), 7, "equipped hit adds up")
     eq(ns.Compare.HitCapFor(ns.Role.FindProfile("MAGE", "MAGE_FIRE")), 17, "casters use the Forever spell cap")
@@ -452,7 +462,7 @@ do -- Group check (who else wants it)
     eq(W(agiLeather, "INVTYPE_CHEST", ARMOR, 2, "DRUID", 60, "HEALER"), nil, "group: resto druid doesn't")
     eq(W(agiLeather, "INVTYPE_CHEST", ARMOR, 2, "MAGE", 60, nil), nil, "group: mage can't wear leather")
     eq(W(agiLeather, "INVTYPE_CHEST", ARMOR, 2, "WARRIOR", 60, nil), nil, "group: lvl 60 warrior skips leather")
-    local spellCloth = { SP = 20, INT = 10 }
+    local spellCloth = { HEAL = 20, SPDMG = 20, INT = 10 }
     check(W(spellCloth, "INVTYPE_HEAD", ARMOR, 1, "MAGE", 60, nil) ~= nil, "group: mage wants spell cloth")
     eq(W({ STA = 5 }, "INVTYPE_FINGER", ARMOR, 0, "MAGE", 60, "DPS"), nil, "group: stamina-only ring isn't a caster item")
 end
@@ -464,7 +474,7 @@ do -- Announce Need rolls in group chat
                    { stat = "SPI", delta = -5, points = -0.75 } }
     local up = { link = "[Robe of Testing]", display = "UPGRADE", pct = 14.2, profile = resto, diff = diff }
     local msg = ns.Judge.AnnounceText(up)
-    eq(msg, "[Loot Herald] Need on [Robe of Testing]: +14% upgrade for my Restoration Druid (+22 Healing, +8 Int, -5 Spirit)",
+    eq(msg, "[Loot Herald] Need on [Robe of Testing]: +14% overall upgrade for my Restoration Druid (+22 Healing, +8 Int, -5 Spirit)",
        "announce: upgrade message")
     check(msg and not msg:find("|", 1, true), "announce: no colour codes in chat text")
     local eqRes = { link = "[Ring]", display = "EQUAL", pct = 1, profile = resto }
@@ -539,7 +549,7 @@ do
         "forever: long expertise wording")
     eq(P({ "6 mana per 5 sec." }).MP5, 6, "forever: bare mana per 5 line")
     eq(P({ "+30 Block Value" }).BLOCKVALUE, 30, "forever: +N Block Value line")
-    eq(P({ "Equip: Increases spell damage and healing by up to 18." }).SP, 18, "forever: short spell power wording")
+    eq(P({ "Equip: Increases spell damage and healing by up to 18." }).SP, 18, "forever: short spell power wording (parsed as SP, split in Merge)")
 
     local h = P({ "Equip: Increases healing done by up to 42 and damage done by up to 14 for all magical spells and effects." })
     eq(h.HEAL, 42, "forever: healing part of a healing+damage line")
@@ -566,9 +576,9 @@ do
     check((cat.DPS or 0) > 0, "forever: feral cat values weapon DPS")
     check((ns.Role.FindProfile("DRUID", "DRUID_FERAL_BEAR").weights.DPS or 0) > 0, "forever: bear values weapon DPS")
     local ret = ns.Role.FindProfile("PALADIN", "PALADIN_RET").weights
-    check(ret.SP >= ret.STR, "forever: Ret values Spell Power at least as much as Strength")
-    check(ret.SPDMG > 0, "forever: Ret values damage-only spell gear")
-    check(ns.Role.FindProfile("PALADIN", "PALADIN_PROT").weights.SP >= 0.8, "forever: Prot Paladin values Spell Power")
+    check(ret.SPDMG > 0.5 and ret.SPHOLY > 0, "forever: Ret values spell damage and Holy damage")
+    eq(ret.HEAL, 0, "forever: Ret gets nothing from healing power")
+    check(ns.Role.FindProfile("PALADIN", "PALADIN_PROT").weights.SPDMG >= 0.8, "forever: Prot Paladin values spell damage")
     local enh = ns.Role.FindProfile("SHAMAN", "SHAMAN_ENH").weights
     check(enh.STR > enh.AGI, "forever: Enhancement values Strength over Agility")
     for _, list in pairs(ns.Profiles) do
@@ -594,6 +604,134 @@ do
     local fresh = ns.MigrateDB(ns.ApplyDefaults({}, ns.defaults))
     eq(fresh.hitCapMelee, 8, "fresh install: melee cap 8")
     eq(fresh.hitCapSpell, 17, "fresh install: spell cap 17")
+end
+
+
+-- ---------------------------------------------------------------------------
+-- v0.3.0: simulator weights, healing/damage split, weapons, whole-character %
+-- (prompted by player feedback on Reddit, 2026-12-10; see CREDITS.md)
+-- ---------------------------------------------------------------------------
+do -- Simulator weights are wired in
+    for key in pairs(ns.SimWeights) do
+        local found
+        for _, list in pairs(ns.Profiles) do
+            for _, p in ipairs(list) do if p.key == key then found = p end end
+        end
+        check(found and found.sim, "simulator weights used by a sim profile: " .. key)
+    end
+    for _, list in pairs(ns.Profiles) do
+        for _, p in ipairs(list) do
+            for stat, w in pairs(p.weights) do
+                check(w >= 0, "no negative weight: " .. p.key .. "." .. stat)
+            end
+            check(p.weights.SP == nil, "no combined SP weight left: " .. p.key)
+            if p.sim then check(type(p.simPreset) == "string", "sim preset name kept: " .. p.key) end
+        end
+    end
+    check(type(ns.SIM_SOURCE.commit) == "string", "simulator commit recorded")
+    local fury = ns.Role.FindProfile("WARRIOR", "WARRIOR_FURY").weights
+    check(fury.OHDPS > 0 and fury.OHDPS < fury.DPS / 2, "fury: off-hand weapon DPS worth far less than main hand")
+    eq(fury.STA, 0.1, "extra: small survival Stamina laid over the simulator's value")
+    check(ns.Role.FindProfile("WARRIOR", "WARRIOR_PROT").weights.HIT < 1, "prot warrior: hit barely matters (simulator)")
+    check(ns.Role.FindProfile("PRIEST", "PRIEST_SHADOW").weights.SPPEN > 1, "shadow: spell piercing valued")
+end
+
+do -- The Reddit screenshot: Resto Druid, Hefty Battlehammer of Healing vs Jagged Star of Magic
+    reset("DRUID", "Druid", 20)
+    EQUIPPED[16] = item("hefty", "INVTYPE_2HWEAPON", WEAPON, 5, {}, {
+        "Hefty Battlehammer of Healing", "Two-Hand", "(12.5 damage per second)", "+9 Intellect",
+        "Equip: Increases healing done by up to 34 and damage done by up to 11 for all magical spells and effects." })
+    local star = item("star", "INVTYPE_WEAPONMAINHAND", WEAPON, 4, {}, {
+        "Jagged Star of Magic", "Main Hand", "(8.2 damage per second)", "+3 Intellect",
+        "Equip: Increases damage and healing done by magical spells and effects by up to 14." })
+    local resto = evaluate(star, "DRUID_RESTO")
+    local why = ns.Judge.WhyText(resto)
+    check(why:find("-20 Healing", 1, true), "screenshot: resto sees -20 Healing (34 -> 14), as the game does", why)
+    check(not why:find("Spell Power", 1, true) and not why:find("Spell Damage", 1, true),
+        "screenshot: no spell damage in a healer's why line", why)
+    eq(resto.verdict, "DOWNGRADE", "screenshot: still a downgrade for resto")
+    check(resto.note and resto.note:find("empty off hand", 1, true), "screenshot: says the off hand is empty", resto.note)
+
+    local balance = evaluate(star, "DRUID_BALANCE")
+    local bwhy = ns.Judge.WhyText(balance)
+    check(bwhy:find("+3 Spell Damage", 1, true), "screenshot: balance sees +3 Spell Damage (11 -> 14)", bwhy)
+
+    -- With an off-hand in the bags, the one-hander is judged as a pair.
+    BAGS[1] = item("orb", "INVTYPE_HOLDABLE", ARMOR, 0, { ITEM_MOD_INTELLECT_SHORT = 6 },
+        { "Equip: Increases healing done by spells and effects by up to 24." })
+    BAGS[2] = item("junkOrb", "INVTYPE_HOLDABLE", ARMOR, 0, { ITEM_MOD_SPIRIT_SHORT = 1 })
+    local paired = evaluate(star, "DRUID_RESTO")
+    eq(paired.partner, "orb", "pairing: best off-hand from the bags is used")
+    check(paired.note:find("Paired with orb", 1, true), "pairing: note names the off-hand", paired.note)
+    check(paired.pct > resto.pct, "pairing: one-hander plus off-hand scores better than the one-hander alone")
+end
+
+do -- Off-hand items while holding a two-hander
+    reset("WARRIOR", "Warrior", 60)
+    EQUIPPED[16] = item("bigAxe", "INVTYPE_2HWEAPON", WEAPON, 1, { ITEM_MOD_STRENGTH_SHORT = 20, ITEM_MOD_DAMAGE_PER_SECOND_SHORT = 50 })
+    local shield = item("tankShield", "INVTYPE_SHIELD", ARMOR, 6, { RESISTANCE0_NAME = 1700, ITEM_MOD_STAMINA_SHORT = 12 })
+    local none = evaluate(shield, "WARRIOR_PROT")
+    eq(none.verdict, "NONE", "off-hand, two-hander, empty bags: can't judge")
+    check(none.reason:find("no one-hander in your bags", 1, true), "off-hand: explains why", none.reason)
+    BAGS[1] = item("bagSword", "INVTYPE_WEAPON", WEAPON, 7, { ITEM_MOD_STAMINA_SHORT = 10, ITEM_MOD_DAMAGE_PER_SECOND_SHORT = 35 })
+    local withSword = evaluate(shield, "WARRIOR_PROT")
+    eq(withSword.partner, "bagSword", "off-hand: paired with a one-hander from the bags")
+    check(withSword.verdict ~= "NONE", "off-hand: now judged", withSword.verdict)
+end
+
+do -- Off-hand weapon DPS counts as off-hand
+    local hs = ns.Compare.HandStats({ DPS = 30, AGI = 5 }, 17)
+    eq(hs.OHDPS, 30, "hand stats: off-hand DPS")
+    eq(hs.DPS, nil, "hand stats: no main-hand DPS in the off hand")
+    eq(ns.Compare.HandStats({ DPS = 30 }, 16).DPS, 30, "hand stats: main hand unchanged")
+
+    reset("ROGUE", "Rogue")
+    local w = ns.Role.FindProfile("ROGUE", "ROGUE_COMBAT").weights
+    EQUIPPED[16] = item("mhSword", "INVTYPE_WEAPON", WEAPON, 7, { ITEM_MOD_DAMAGE_PER_SECOND_SHORT = 40 })
+    EQUIPPED[17] = item("ohSword", "INVTYPE_WEAPON", WEAPON, 7, { ITEM_MOD_DAMAGE_PER_SECOND_SHORT = 30 })
+    local better = item("ohBetter", "INVTYPE_WEAPONOFFHAND", WEAPON, 15, { ITEM_MOD_DAMAGE_PER_SECOND_SHORT = 35 })
+    local r = evaluate(better, "ROGUE_COMBAT", { characterScore = 1000 })
+    near(r.newScore - r.oldScore, 5 * w.OHDPS, "off-hand dagger: +5 DPS at the off-hand weight")
+    near(ns.Compare.CharacterScore(w), 40 * w.DPS + 30 * w.OHDPS, "character score counts each weapon in its own hand")
+end
+
+do -- Percent of the whole character
+    near(ns.Scoring.PercentChange(12, 10, 200), 1, "whole-character percent: +2 of 200 = +1%")
+    local _, nb = ns.Scoring.PercentChange(5, 0, 100)
+    eq(nb, true, "whole-character percent: empty slot still flagged")
+    near(ns.Scoring.PercentChange(12, 10), 20, "slot percent without a baseline")
+
+    reset("ROGUE", "Rogue")
+    EQUIPPED[1] = item("bigHead", "INVTYPE_HEAD", ARMOR, 2, { ITEM_MOD_AGILITY_SHORT = 90 })
+    EQUIPPED[11] = item("smallRing", "INVTYPE_FINGER", ARMOR, 0, { ITEM_MOD_AGILITY_SHORT = 10 })
+    EQUIPPED[12] = item("smallRing2", "INVTYPE_FINGER", ARMOR, 0, { ITEM_MOD_AGILITY_SHORT = 10 })
+    local ring = item("ring11", "INVTYPE_FINGER", ARMOR, 0, { ITEM_MOD_AGILITY_SHORT = 11 })
+    local r = evaluate(ring, "ROGUE_COMBAT")
+    near(r.pct, 1 / 110 * 100, "+1 Agi on a 110-Agi character is +0.9%, not +10%")
+    eq(r.verdict, "UPGRADE", "a +0.9% gain passes the 0.5% threshold")
+    eq(ns.Judge.ShortText(r):find("overall", 1, true) ~= nil, true, "short text says overall")
+end
+
+do -- Formatting, rating conversion, Spell Piercing, migration
+    eq(ns.FormatPct(14.2), "+14%", "pct: big numbers whole")
+    eq(ns.FormatPct(1.84), "+1.8%", "pct: small numbers one decimal")
+    eq(ns.FormatPct(2.0), "+2%", "pct: trailing .0 dropped")
+    eq(ns.FormatPct(-0.44), "-0.4%", "pct: negative")
+    near(ns.ItemReader.Merge({ ITEM_MOD_CRIT_RATING_SHORT = 14 }, {}).CRIT, 1, "crit rating: 14 per 1%")
+    near(ns.ItemReader.Merge({ ITEM_MOD_PARRY_RATING_SHORT = 15 }, {}).PARRY, 1, "parry rating: 15 per 1%")
+    near(ns.ItemReader.Merge({ ITEM_MOD_HIT_RATING_SHORT = 20 }, {}).HIT, 2, "hit rating: 10 per 1%")
+    eq(ns.ItemReader.ParseTooltipLines({ "Equip: Decreases the magical resistances of your spell targets by 10." }).SPPEN, 10,
+        "spell piercing: classic wording")
+    eq(ns.ItemReader.ParseTooltipLines({ "Equip: Increases your spell piercing by 8." }).SPPEN, 8, "spell piercing: Forever wording")
+    eq(ns.ItemReader.Merge({ ITEM_MOD_SPELL_PENETRATION_SHORT = 5 }, {}).SPPEN, 5, "spell piercing: API key")
+
+    local old = ns.MigrateDB({ dbVersion = 2, threshold = 3, customWeights = { DRUID_RESTO = { SP = 1.2, INT = 0.5 } } })
+    eq(old.threshold, 0.5, "migrate v3: old 3% threshold becomes 0.5%")
+    eq(old.customWeights.DRUID_RESTO.HEAL, 1.2, "migrate v3: SP override carries to HEAL")
+    eq(old.customWeights.DRUID_RESTO.SPDMG, 1.2, "migrate v3: SP override carries to SPDMG")
+    eq(old.customWeights.DRUID_RESTO.SP, nil, "migrate v3: SP override removed")
+    eq(ns.MigrateDB({ dbVersion = 2, threshold = 1 }).threshold, 1, "migrate v3: player's own threshold kept")
+    eq(ns.defaults.threshold, 0.5, "fresh install: 0.5% threshold")
 end
 
 print(string.format("\n%d passed, %d failed", passed, failed))

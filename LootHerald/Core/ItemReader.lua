@@ -44,15 +44,18 @@ IR.API_STAT_MAP = {
     -- New in WoW Forever. Standard Mainline keys; confirm with /lh selftest.
     ITEM_MOD_EXPERTISE_RATING_SHORT = "EXPERTISE",
     ITEM_MOD_HASTE_RATING_SHORT = "HASTE",
+    ITEM_MOD_SPELL_PENETRATION_SHORT = "SPPEN",
 }
 
 -- Stats we weight per 1%. WoW Forever tooltips show them as percents with one
--- decimal ("by 1.5%"), and community guides report 10 rating = 1% underneath.
--- So: the tooltip's percent wins whenever it was read (see Merge), and an API
--- value too big to be a percent is converted with RATING_PER_PERCENT.
+-- decimal ("by 1.5%"). Underneath, each has its own level-60 rating per 1%
+-- (the Forever simulator's mechanics.ts and foreverdb.net agree: Crit 14,
+-- Dodge 12, Parry 15, Block 5, the rest 10). So: the tooltip's percent wins
+-- whenever it was read (see Merge), and an API value too big to be a percent
+-- is converted with RATING_PER_PERCENT.
 -- The API side is UNVERIFIED in game: check with /lh debug.
 IR.PERCENT_STATS = { HIT = true, CRIT = true, DODGE = true, PARRY = true, BLOCK = true, EXPERTISE = true, HASTE = true }
-IR.RATING_PER_PERCENT = 10
+IR.RATING_PER_PERCENT = { HIT = 10, CRIT = 14, HASTE = 10, EXPERTISE = 10, DODGE = 12, PARRY = 15, BLOCK = 5 }
 IR.MAX_PLAUSIBLE_PERCENT = 5
 
 -- A family is skipped in the tooltip pass if the API reported any member of it.
@@ -147,7 +150,7 @@ function IR.Merge(apiStats, tipStats, equipLoc)
         if stat and type(value) == "number" and value ~= 0 then
             local src = "api"
             if IR.PERCENT_STATS[stat] and value > IR.MAX_PLAUSIBLE_PERCENT then
-                value = value / IR.RATING_PER_PERCENT
+                value = value / (IR.RATING_PER_PERCENT[stat] or 10)
                 src = "api (rating converted)"
             end
             stats[stat] = (stats[stat] or 0) + value
@@ -166,6 +169,16 @@ function IR.Merge(apiStats, tipStats, equipLoc)
             stats[stat] = value
             sources[stat] = "tooltip"
         end
+    end
+    -- "Damage and healing by up to N" is N healing power plus N spell damage,
+    -- as the game itself counts it. Splitting it here means a healer's "why"
+    -- line says "-20 Healing" (34 -> 14), not "-34 Healing, +14 Spell Power".
+    if stats.SP then
+        for _, part in ipairs({ "HEAL", "SPDMG" }) do
+            stats[part] = (stats[part] or 0) + stats.SP
+            sources[part] = sources[part] and (sources[part] .. " + " .. sources.SP) or sources.SP
+        end
+        stats.SP, sources.SP = nil, nil
     end
     -- A ranged weapon's DPS is ranged DPS.
     if stats.DPS and equipLoc and RANGED_LOCS[equipLoc] then

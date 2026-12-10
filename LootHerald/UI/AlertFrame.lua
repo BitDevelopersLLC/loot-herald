@@ -240,7 +240,7 @@ local function BuildDetail(res)
     local d = res.display
     if d == "UPGRADE" or d == "EQUAL" then
         local amount = res.emptySlot and ("Fills your empty " .. (res.slotName or "slot") .. " slot")
-            or (ns.FormatPct(res.pct) .. " for " .. who)
+            or (ns.FormatPct(res.pct) .. " overall for " .. who)
         if not res.emptySlot and res.replaced and res.replaced[1] then
             amount = amount .. " - replaces " .. res.replaced[1]
         end
