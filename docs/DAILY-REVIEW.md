@@ -7,6 +7,12 @@ that bumps `## Version` in the TOC releases to GitHub and CurseForge (see
 `.github/workflows/ci.yml`; the `tag` job runs only after the tests pass). The
 owner approved automatic publishing on 2026-12-09, with the limits below.
 
+> **PUBLISHING IS PAUSED (since 2026-12-10).** The scoring is being reworked
+> for v0.3.0 (simulator-based weights, healing/damage split, weapon fixes).
+> Until the owner removes this notice: never bump `## Version`, and put any
+> change on a `review/YYYY-MM-DD` branch with a pull request (step 5) instead
+> of pushing to `main`. Everything else in this file still applies.
+
 If you are the agent: read `CLAUDE.md`, the last entry of `JOURNAL.md`,
 `TODO.md`, `docs/MAINTENANCE.md` and `CHANGELOG.md` first.
 
