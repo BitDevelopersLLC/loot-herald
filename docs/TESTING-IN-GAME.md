@@ -48,5 +48,31 @@ Shift-click items into `/lh debug [item]` and check:
 - [ ] `/lh test` shows three themed alerts. Dragging moves them, and the position is saved after `/reload`.
 - [ ] `/lh options` opens the settings panel. The checkboxes save.
 
+## 7. v0.3.0 scoring changes (check before releasing v0.3.0)
+- [ ] **The screenshot case.** Resto Druid holding Hefty Battlehammer of
+      Healing: `/lh check` Jagged Star of Magic. The why line reads
+      **-20 Healing** (not "-34 Healing, +14 Spell Power"), and the Balance
+      off-spec line reads **+3 Spell Damage**. Matches the game's own
+      "If you replace this item" lines.
+- [ ] `/lh debug` on a "damage and healing by up to N" item lists both
+      `HEAL` and `SPDMG` = N, and no `SP` row.
+- [ ] **Percent:** alerts and tooltips say "+x% overall", and ordinary
+      upgrades land between about +0.5% and +5%, not +20-60%.
+- [ ] **Pairing:** while holding a two-hander, `/lh check` a one-hander with an
+      off-hand item in your bags. The note says "Paired with [item] from
+      your bags". Move the off-hand to the bank: the note says the off hand is
+      empty.
+- [ ] **Off-hand drop with a two-hander:** `/lh check` a shield or held-in-
+      off-hand item with a one-hander in your bags: it gets a verdict.
+- [ ] **Dual wield:** on a Rogue or Fury Warrior, `/lh check` an off-hand
+      weapon. `/lh debug` shows its weapon DPS weighted as "Off-hand" (OHDPS).
+- [ ] `/lh weights` on a simulated spec (e.g. Fury) says "From the WoW Forever
+      simulator", and on a hand-set one (e.g. Fire Mage) says "Hand-set".
+- [ ] `/lh weight SP 1` says spell power is split and sets HEAL or SPDMG.
+- [ ] Settings: the Upgrade threshold reads "0.5% of your gear" and steps by 0.1.
+- [ ] An item with "Decreases the magical resistances of your spell targets"
+      or "Spell Piercing" shows `SPPEN` in `/lh debug`. Note the exact wording
+      Forever uses.
+
 Report results as a GitHub issue. Include the `/lh debug` output for anything
 that's scored wrong.

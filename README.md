@@ -28,13 +28,14 @@ More screenshots: [role picker](docs/screenshots/role-picker.png) ·
   talents and your group role, and you confirm it. You can change it at any
   time with `/lh role`. Tick "Don't ask again" and it only asks again when your
   talents or group role change.
-- **Upgrade alerts on loot rolls.** Each alert shows the item, the % change for
-  your role, the item it replaces, and a roll timer. The Need / Greed / Pass
+- **Upgrade alerts on loot rolls.** Each alert shows the item, how much it
+  changes your whole gear's value for your role (for example "+1.8% overall"),
+  the item it replaces, and a roll timer. The Need / Greed / Pass
   buttons do the same thing as the game's own buttons.
 - **Four kinds of alert:**
   - **Upgrade!** Consider rolling Need. Upgrades also glow, play a raid-warning
     sound and show big text.
-  - **About Equal.** A sidegrade within your threshold (3% by default).
+  - **About Equal.** A sidegrade within your threshold (0.5% of your gear by default).
   - **Off-Spec Upgrade.** Not better for your current role, but better for one of
     your class's other roles (for example, Bear gear for a Resto Druid). It
     suggests Greed.
@@ -60,14 +61,14 @@ More screenshots: [role picker](docs/screenshots/role-picker.png) ·
 - **Tell your group why you rolled Need (optional, off by default).** When you
   roll Need on something Loot Herald called an Upgrade or About Equal, it
   posts one line in party, raid or instance chat. For example:
-  `[Loot Herald] Need on [Robe of the Archmage]: +14% upgrade for my Restoration Druid (+22 Healing, +8 Int, -5 Spirit)`.
+  `[Loot Herald] Need on [Robe of the Archmage]: +2.1% overall upgrade for my Restoration Druid (+22 Healing, +8 Int, -5 Spirit)`.
   It works whether you click Need on Loot Herald's alert or on Blizzard's roll
   window. It never posts about items it didn't recommend. Turn it on with
   `/lh announce` or in the settings panel.
 - **Armor-type sense.** A plate wearer isn't told to Need mail, and a rogue isn't
   told to Need cloth. The rule follows each class's level-40 armor change.
 - **Tooltip line everywhere.** Hover any item (bags, chat links, quest rewards,
-  the auction house) to see "Loot Herald: Upgrade +12% for Restoration Druid".
+  the auction house) to see "Loot Herald: Upgrade +1.8% overall for Restoration Druid".
 - **You can see how every verdict was reached.** `/lh debug [item]` prints each
   stat, its weight, where it was read from, and the final score.
 - **Adjustable weights.** `/lh weights` shows them and `/lh weight CRIT 10`
@@ -116,24 +117,46 @@ automatically.
 
 1. Read the item's stats from the game API, plus any "Equip:" bonuses from the
    tooltip text (spell damage, healing, hit %, crit %, mp5, defense...). A stat
-   is never counted twice.
-2. Score = the sum of each **stat × weight** for your role. The weights are in
-   [`LootHerald/Data/Profiles.lua`](LootHerald/Data/Profiles.lua) and every
-   number has a comment explaining it.
+   is never counted twice. "Damage and healing by up to 14" counts as 14
+   healing *and* 14 spell damage, the way the game counts it: healers use the
+   healing part, damage dealers the damage part.
+2. Score = the sum of each **stat × weight** for your role. For 18 of the 28
+   class roles the weights come from the open-source
+   [WoW Forever simulator](https://github.com/wowsims/forever)
+   ([`Data/SimWeights.lua`](LootHerald/Data/SimWeights.lua), converted by
+   [`tools/sim_weights.py`](tools/sim_weights.py)). The rest are hand-set and
+   marked as such in [`Data/Profiles.lua`](LootHerald/Data/Profiles.lua).
+   `/lh weights` says which kind your spec uses.
 3. Score the item(s) you have equipped in that slot the same way. Rings and
-   trinkets are compared with your *weaker* one. A two-hander is compared with
-   main hand + off hand together.
-4. Compare: at least +threshold% is an **Upgrade**, within ±threshold% is
+   trinkets are compared with your *weaker* one. Weapons count in the hand
+   they go in: off-hand weapon DPS is worth far less than main-hand DPS. A
+   two-hander is compared with main hand + off hand together, and a one-hander
+   is compared with your two-hander *paired with the best off-hand in your
+   bags*.
+4. The change is a share of **everything you have equipped**: "+1.8% overall"
+   means the item adds 1.8% to your whole gear's value for your role. At least
+   +threshold (0.5% by default) is an **Upgrade**; within ±threshold is
    **About Equal**.
 
-The weights are simple, community-style starting points, not simulation
-results. If you think one is wrong, please open an issue or a pull request.
+### What this can and can't tell you
 
-## Known limitations (v0.1)
+Stat weights are a quick estimate, not a simulation of your character. They
+are measured on typical pre-raid gear and they shift as your gear changes, and
+they can't see set bonuses, procs or "Use:" effects (Loot Herald flags those
+items instead). That is fine for the question the addon answers in the few
+seconds of a loot roll: *is this probably an upgrade for me, or should I leave
+it for someone else?* For close calls and big decisions, sim your own
+character at [wowsims.com/forever](https://www.wowsims.com/forever/).
 
-- **Not yet tested in the live WoW Forever client.** The logic is unit-tested
-  offline. See [docs/TESTING-IN-GAME.md](docs/TESTING-IN-GAME.md) for the
-  checklist we're working through.
+Twice a month the weights are re-checked against the simulator (see
+[docs/MAINTENANCE.md](docs/MAINTENANCE.md)). If you think one is wrong,
+please open an issue or a pull request, or override it in game with
+`/lh weight CRIT 10`.
+
+## Known limitations
+
+- The logic is unit-tested offline and checked in game by hand before each
+  release; see [docs/TESTING-IN-GAME.md](docs/TESTING-IN-GAME.md).
 - Tooltip reading is **English only** (enUS/enGB). Other languages use API
   stats only.
 - Set bonuses and Use/proc effects are not scored. Items that have them are
@@ -160,6 +183,10 @@ by default.
 - How the addon stays current as WoW Forever is patched: [docs/MAINTENANCE.md](docs/MAINTENANCE.md).
   A watcher checks Blizzard's patch server every 6 hours and opens a PR and an
   issue when a new game version ships.
+
+## Credits
+
+Player feedback has made Loot Herald more accurate; see [CREDITS.md](CREDITS.md).
 
 ## License
 

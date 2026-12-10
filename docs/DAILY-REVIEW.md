@@ -54,6 +54,12 @@ Wednesdays only, add one comment to the "Weekly review log" issue (labelled
 days, stop without commenting.
 
 ## 3. Make the changes
+- **Never hand-edit `Data/SimWeights.lua`.** It is generated from the Forever
+  simulator by `tools/sim_weights.py`, and the twice-monthly simulator review
+  ([SIM-REVIEW.md](SIM-REVIEW.md)) keeps it current. If a hotfix clearly
+  changes what a simulated spec values, note it in the journal and TODO for
+  the next simulator review. Hand-set profiles in `Data/Profiles.lua` (those
+  without `sim = true`) may still be edited here.
 - Edit only what the evidence supports. Keep weights simple and explain each
   change in a comment where it isn't obvious. Cite the source and date.
 - If a saved setting's default changes meaning, add a `MigrateDB` step

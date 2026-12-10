@@ -2,6 +2,51 @@
 
 ## Unreleased
 
+Thanks to two r/wow players whose feedback led to most of this release (see
+CREDITS.md).
+
+**Simulator-based stat weights**
+- 18 of the 28 class roles now take their weights from the open-source WoW
+  Forever simulator (wowsims/forever), converted to Loot Herald's units. Some
+  changed a lot: Hit was overvalued for Fury (17 → 7.7 per 1%) and Combat
+  (17 → 12.3), undervalued for Enhancement (14 → 35) and Retribution, and
+  Protection Warriors barely need it. The other 10 roles are hand-set and say
+  so. `/lh weights` shows which kind your spec uses.
+- Mage and Warlock Hit and Crit were re-checked against NeverFF's
+  simulator-based table.
+- Reads **Spell Piercing** (spell penetration), which the simulator values
+  highly for Shadow Priests and Elemental Shamans.
+
+**Healing and spell damage are separate stats**
+- "Increases damage and healing by up to 14" now counts as 14 healing and 14
+  spell damage, as the game does. Swapping a "healing 34 / damage 11" weapon
+  for it now reads **-20 Healing** for a healer and **+3 Spell Damage** for a
+  caster, matching the game's own comparison tooltip. (The score was right
+  before; the "why" line wasn't.)
+
+**Weapons**
+- Off-hand weapon DPS counts as off-hand DPS, worth roughly a quarter of
+  main-hand DPS (off-hand swings deal half damage, and abilities use the main
+  hand). Before, a dual wielder's off hand counted in full, which skewed
+  every two-hander vs dual-wield comparison.
+- A one-hander that drops while you hold a two-hander is compared as a pair
+  with the best off-hand item in your bags. Before, it was compared alone, so
+  it nearly always looked worse.
+- An off-hand drop while you hold a two-hander is paired with the best
+  one-hander in your bags (before: no verdict).
+
+**The percent is now of your whole gear**
+- "+1.8% overall" means the item adds 1.8% to your whole equipped gear's value
+  for your role. Before, it was a percent of one slot, so small items made
+  huge-looking numbers. The default Upgrade threshold is now 0.5% (saved
+  settings still on the old 3% default move to 0.5% automatically).
+
+**Fixes**
+- Crit, Dodge, Parry and Block ratings from the game API now convert at their
+  real rates (14, 12, 15 and 5 per 1%). Before, all used 10.
+- Group check: who else wants an item now compares each role with the role
+  that values the item most, so spell items are judged fairly.
+
 **Expertise caps**
 - Expertise past the boss's dodge chance (6.5%) no longer counts for melee DPS,
   because bosses can't parry attacks from behind. Tanks keep half its value up

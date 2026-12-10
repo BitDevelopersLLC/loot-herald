@@ -14,7 +14,7 @@ and the data lives in a few small files.**
 | Addon functions Blizzard changes or removes | `Core/*.lua` | `/lh selftest`: "Missing game functions" |
 | New stat types on items | `API_STAT_MAP` in `Core/ItemReader.lua`, then `Data/Profiles.lua` | `/lh selftest`: "Unknown stat keys" |
 | Tooltip wording for "Equip:" bonuses | `Data/TooltipPatterns.lua` | `/lh selftest`: "Equip lines that look like stats" |
-| Class balance (what each role values) | `Data/Profiles.lua` weights | Patch notes, plus player reports |
+| Class balance (what each role values) | `Data/SimWeights.lua` (generated from the Forever simulator by `tools/sim_weights.py`) and the hand-set profiles in `Data/Profiles.lua` | **Twice a month:** the simulator review ([SIM-REVIEW.md](SIM-REVIEW.md)); patch notes; player reports |
 | Hit caps | defaults in `Core/Init.lua` (`hitCapMelee`, `hitCapSpell`) | Patch notes, community testing |
 | Armor or weapon rules, new class/race pairings | `Data/ClassRules.lua`, `Data/Profiles.lua` | Patch notes. Unknown classes fall back to generic profiles until added |
 | GitHub Actions versions | `.github/workflows/*.yml` | **Automatic:** Dependabot PRs, monthly |
@@ -46,7 +46,14 @@ newer.
    pass, it bumps the version, which publishes, at most once every 3 days.
    Changes that need an in-game check go to a PR for the owner instead. The
    owner approved this automatic publishing on 2026-12-09.
-4. **Dependabot** keeps the GitHub Actions versions current.
+4. **Simulator review** (1st and 15th of each month, a scheduled Claude cloud
+   agent) follows [SIM-REVIEW.md](SIM-REVIEW.md): it re-runs
+   `tools/sim_weights.py` against the latest
+   [wowsims/forever](https://github.com/wowsims/forever), checks the game rules
+   the addon hard-codes (rating conversions, caps), looks for new simulator
+   presets for the hand-set specs, and opens a pull request when anything
+   moved. It never publishes.
+5. **Dependabot** keeps the GitHub Actions versions current.
 
 One-time repo setting the watcher needs: **Settings → Actions → General →
 "Allow GitHub Actions to create and approve pull requests"**.
