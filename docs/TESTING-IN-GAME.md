@@ -72,7 +72,7 @@ Shift-click items into `/lh debug [item]` and check:
 - [ ] **Healers:** on a healer, `/lh check` an item with lots of Intellect
       against one with a little more Healing. Intellect now counts for about
       2-3 Healing a point (it was 0.6-1.0).
-- [ ] **Alert position:** `/lh reset` (or Settings > Reset alert position),
+- [ ] **Alert position:** `/lh resetpos` (or Settings > Reset alert position),
       then `/lh test`. The first alert starts below the game's green
       "roll NEED!" text instead of under it.
 - [ ] `/lh weight SP 1` says spell power is split and sets HEAL or SPDMG.

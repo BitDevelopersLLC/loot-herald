@@ -17,8 +17,6 @@ P0 blocking, P1 next, P2 planned, P3 someday.
 ## Refactor
 
 ## Docs
-- [ ] **P2** Owner: send the two r/wow commenters' usernames (and whether they want credit) — then add the names to CREDITS.md and the v0.3.0 CHANGELOG (added 2026-12-10)
-- [ ] **P2** Owner: thank the two r/wow commenters in your own words (r/wow bans AI-written text) — talking points in the 2026-12-10 JOURNAL entry (added 2026-12-10)
 - [ ] **P2** Launch §6: WoWUIDev Discord + WoW Forever community Discords, then roundup-writer pitches (drafts in docs/STORE-PAGE.md) (added 2026-12-09)
 - [ ] **P3** Add CurseForge/GitHub links to the Blizzard forum post once the account may post links (added 2026-12-09)
 

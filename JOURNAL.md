@@ -412,3 +412,10 @@ priest presets). `luac -p` on every addon file.
 TESTING-IN-GAME §7 + the Expertise cap check. If good, remove the pause
 notice in DAILY-REVIEW.md. Add commenters' names to CREDITS.md when sent.
 Check the first simulator review on 2026-12-15.
+
+## 2026-12-10 (late): credit declined; test doc fix
+- The r/wow commenter declined to be named ("no name on AI content").
+  CREDITS.md keeps the anonymous "r/wow player" entries; username TODOs
+  dropped.
+- TESTING-IN-GAME §7 said `/lh reset`; the command is `/lh resetpos`. Fixed.
+- Last working intention: unchanged — owner runs §7 on v0.3.0.
