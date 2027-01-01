@@ -87,7 +87,8 @@ class SimWeightsTests(unittest.TestCase):
                 path = root / src.file
                 path.parent.mkdir(parents=True, exist_ok=True)
                 stat = {"STR": "StatStrength", "AGI": "StatAgility", "STA": "StatStamina",
-                        "HEAL": "StatHealingPower", "SPDMG": "StatSpellDamage"}[src.reference]
+                        "HEAL": "StatHealingPower", "SPDMG": "StatSpellDamage",
+                "ARMOR": "StatArmor"}[src.reference]
                 if src.kind == "preset":
                     block = f"PresetUtils.makePresetEpWeights('{src.name}', Stats.fromMap({{ [Stat.{stat}]: 2 }}));\n"
                 else:

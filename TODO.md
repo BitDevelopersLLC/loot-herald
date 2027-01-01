@@ -25,7 +25,7 @@ P0 blocking, P1 next, P2 planned, P3 someday.
 - [ ] **P2** In-game regression pass after the data update — run `/lh selftest` and `/lh debug` on a caster and a melee character, following docs/TESTING-IN-GAME.md (added 2026-12-07)
 
 ## Infra
-- [ ] **P2** Check the first simulator review (2026-12-15 07:00 Pacific, routine trig_01KoJkr7NG7cJ9t44YmdpqdK): did the clone and `tools/sim_weights.py` work in the cloud? (added 2026-12-10)
+- [ ] **P2** Owner: review the 2027-01-01 simulator-review PR (Ret/Hunter/Prot Warrior weights) and decide whether Protection Paladin should use the new simulator preset (added 2027-01-01)
 - [ ] **P3** Daily agent: confirm a push to `main` (or a PR) works the first time it has a change — the first run (2026-12-10) had nothing to push (added 2026-12-10)
 - [ ] **P2** Owner: replace the "Commit, push or publish only with the owner's OK" bullet in CLAUDE.md with the standing commit/push OK (publishing still asks) — Claude was blocked from editing it (added 2026-12-09)
 - [ ] **P3** Pin a Lua linter (luacheck) and wire pre-commit hooks — Rule 3/6; the project has none yet (added 2026-12-07)
