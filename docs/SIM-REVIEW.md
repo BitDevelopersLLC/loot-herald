@@ -6,8 +6,13 @@ against the open-source WoW Forever simulator,
 [wowsims/forever](https://github.com/wowsims/forever) (MIT license), which
 is updated almost daily.
 
-**This review never publishes.** A weight change touches many profiles, and
-the owner checks it in game first. Every change goes to a pull request.
+**Release policy (owner decision, 2027-01-01):** weights change often and the
+owner can't check them in game, so a review that changes weights is released
+automatically once `bash tools/run-tests.sh` passes (it includes a smoke test
+that every profile scores without errors or NaN), the PR's CI is green, and
+the pull request is merged. Bump the patch version and rename `## Unreleased`
+in `CHANGELOG.md`. Anything that is not a plain weight re-sync (new rules,
+new stats, a profile switched to the simulator) still waits for the owner.
 
 If you are the agent: read `CLAUDE.md`, the last entry of `JOURNAL.md`,
 `TODO.md`, `docs/MAINTENANCE.md` and `docs/DAILY-REVIEW.md` first. The daily
@@ -107,4 +112,4 @@ setting's default changes, add a `MigrateDB` step (`Core/Init.lua`).
   log" issue (#6): the simulator commit checked, "no weight moved more than
   10%", and anything noticed for later.
 
-Never bump `## Version`, push to `main`, merge, or change `.github/workflows/`.
+Never force-push, create tags or change `.github/workflows/`. Merge and bump `## Version` only as the release policy above allows.

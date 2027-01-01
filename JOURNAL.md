@@ -453,3 +453,11 @@ Check the first simulator review on 2026-12-15.
 
 **Last working intention** Owner checks `/lh weights` on Ret/Hunter/Prot Warrior
 in game, merges the PR, and decides on the Prot Paladin preset.
+
+## 2027-01-01 (later): released 0.3.1 on the owner's OK
+- Owner approved automatic release of simulator re-syncs (they can't check
+  weights in game; the changes are frequent). Added a smoke test covering all
+  profiles (finite weights, evaluate never crashes): 1939 Lua + 14 Python pass.
+- `## Version` 0.3.1, CHANGELOG dated, PR #7 merged; CI tags and publishes.
+- SIM-REVIEW.md now records the release policy. DAILY-REVIEW.md pause notice
+  left alone (owner only spoke about simulator reviews).

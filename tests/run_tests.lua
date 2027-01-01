@@ -762,5 +762,40 @@ do -- v0.3.0: healers and casters match the published mana-limited Forever sims
         "affliction leans on hit less than destruction")
 end
 
+do -- Crash safety: every profile of every class works on a stat-heavy item.
+    -- Guards automated weight updates: regenerated weights must never crash
+    -- scoring or produce NaN / infinite / negative numbers.
+    local localized = { WARRIOR="Warrior", PALADIN="Paladin", HUNTER="Hunter", ROGUE="Rogue", PRIEST="Priest",
+        SHAMAN="Shaman", MAGE="Mage", WARLOCK="Warlock", DRUID="Druid" }
+    local api = {
+        ITEM_MOD_STRENGTH_SHORT = 10, ITEM_MOD_AGILITY_SHORT = 10, ITEM_MOD_STAMINA_SHORT = 10,
+        ITEM_MOD_INTELLECT_SHORT = 10, ITEM_MOD_SPIRIT_SHORT = 5, ITEM_MOD_CRIT_RATING_SHORT = 14,
+        ITEM_MOD_HIT_RATING_SHORT = 10, ITEM_MOD_HASTE_RATING_SHORT = 10,
+    }
+    local profiles = 0
+    for class, list in pairs(ns.Profiles) do
+        for _, prof in ipairs(list) do
+            profiles = profiles + 1
+            for stat, w in pairs(ns.Role.GetWeights(prof)) do
+                check(type(w) == "number" and w == w and w >= 0 and w < math.huge,
+                    "finite weight: " .. prof.key .. "." .. stat)
+            end
+            reset(class, localized[class] or class)
+            EQUIPPED[1] = item("smokeOld" .. prof.key, "INVTYPE_HEAD", ARMOR, 1, { ITEM_MOD_STAMINA_SHORT = 5 })
+            local new = item("smokeNew" .. prof.key, "INVTYPE_HEAD", ARMOR, 1, api,
+                { "Equip: Increases healing done by spells and effects by up to 22.",
+                  "Equip: Increases damage and healing done by magical spells and effects by up to 11." })
+            local ok, r = pcall(function() return evaluate(new, prof.key) end)
+            check(ok, "evaluate does not crash: " .. prof.key, ok and nil or r)
+            if ok and r.newScore then
+                check(r.newScore == r.newScore and r.newScore < math.huge, "finite score: " .. prof.key)
+            end
+            local ok2 = pcall(function() return ns.Role.GetWeights(prof) end)
+            check(ok2, "weights load: " .. prof.key)
+        end
+    end
+    check(profiles >= 28, "all profiles covered by the smoke test")
+end
+
 print(string.format("\n%d passed, %d failed", passed, failed))
 if failed > 0 and os and os.exit then os.exit(1) end
