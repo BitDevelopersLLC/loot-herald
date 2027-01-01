@@ -78,12 +78,16 @@ class SpecSource:
 
 
 # Loot Herald profile key -> simulator source. Profiles not listed here (Mage,
-# Warlock, Holy and Protection Paladin, Restoration Shaman and Druid) have no
+# Warlock, Holy Paladin, Restoration Shaman and Druid) have no
 # simulator weights yet and keep the hand-set weights in Data/Profiles.lua.
 SPECS: dict[str, SpecSource] = {
     "WARRIOR_ARMS": SpecSource("ui/specs/warrior/dps/presets.ts", "preset", "Pre-BiS - Arms", "STR"),
     "WARRIOR_FURY": SpecSource("ui/specs/warrior/dps/presets.ts", "preset", "Pre-BiS - Fury", "STR"),
     "WARRIOR_PROT": SpecSource("ui/specs/warrior/protection/presets.ts", "preset", "Pre-BiS - Balanced", "STA"),
+    # Tracked only, like the healers: the preset (Umbrinoth fight) is in
+    # armor-based units and values Stamina at 0.3 Armor, so it is not used for
+    # scoring yet. Reference stat is Armor for that reason.
+    "PALADIN_PROT": SpecSource("ui/specs/paladin/protection/presets.ts", "preset", "Pre-BiS - Balanced", "ARMOR"),
     "PALADIN_RET": SpecSource("ui/specs/paladin/retribution/presets.ts", "preset", "Unsealed Wrath", "STR"),
     # The simulator measures one ranged ("Turret") set with the MM build; BM
     # also shoots from range. Only Survival melee-weaves.
@@ -98,8 +102,8 @@ SPECS: dict[str, SpecSource] = {
     "PRIEST_HOLY": SpecSource("ui/specs/priest/healer/presets.ts", "preset", "Holy Single-Target", "HEAL"),
     "PRIEST_SHADOW": SpecSource("ui/specs/priest/dps/presets.ts", "preset", "Shadow", "SPDMG"),
     "SHAMAN_ELE": SpecSource("ui/specs/shaman/elemental/presets.ts", "preset", "Default", "SPDMG"),
-    "SHAMAN_ENH": SpecSource("ui/specs/shaman/enhancement/presets.ts", "preset", "Pre-BiS", "STR"),
-    "DRUID_BALANCE": SpecSource("ui/specs/druid/balance/presets.ts", "preset", "Pre-BiS", "SPDMG"),
+    "SHAMAN_ENH": SpecSource("ui/specs/shaman/enhancement/presets.ts", "preset", "Pre-Raid BiS", "STR"),
+    "DRUID_BALANCE": SpecSource("ui/specs/druid/balance/presets.ts", "preset", "Pre-Raid BiS", "SPDMG"),
     "DRUID_FERAL_CAT": SpecSource("ui/specs/druid/feral_ep.ts", "const", "CatEp", "AGI"),
     "DRUID_FERAL_BEAR": SpecSource("ui/specs/druid/feralbear/ep.ts", "const", "BearEp", "STA"),
 }

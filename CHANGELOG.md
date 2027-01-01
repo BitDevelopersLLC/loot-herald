@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Stat weights re-synced with the Forever simulator (Jan 1): Retribution Paladin
+  Haste 14.7 → 8.6 (Hit, Crit, Intellect and Spell Power down 10-25%), Hunter
+  Haste 7.1 → 8.4 with ranged weapon DPS down 20% (Survival: weapon DPS now
+  counts for almost nothing), Protection Warrior Defense, Dodge and Parry down
+  about 18%. Needs in-game checks before release.
+
 ## 0.3.0 (2026-12-10)
 
 Thanks to two r/wow players whose feedback led to most of this release (see

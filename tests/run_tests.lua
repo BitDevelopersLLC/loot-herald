@@ -619,7 +619,7 @@ do -- Simulator weights are wired in
         end
         -- Tracked so the review sees changes, but not used: these presets never
         -- run out of mana (see the Priest comment in Data/Profiles.lua).
-        local trackedOnly = { PRIEST_DISC = true, PRIEST_HOLY = true }
+        local trackedOnly = { PRIEST_DISC = true, PRIEST_HOLY = true, PALADIN_PROT = true }
         if trackedOnly[key] then
             check(found and not found.sim and found.source, "tracked-only sim preset is cross-checked instead: " .. key)
         else

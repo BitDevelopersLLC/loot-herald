@@ -419,3 +419,37 @@ Check the first simulator review on 2026-12-15.
   dropped.
 - TESTING-IN-GAME §7 said `/lh reset`; the command is `/lh resetpos`. Fixed.
 - Last working intention: unchanged — owner runs §7 on v0.3.0.
+
+
+## 2027-01-01 — Simulator review: Ret, Hunter and Prot Warrior weights moved
+
+**What changed**
+- `tools/sim_weights.py`: simulator renamed the Enhancement Shaman and Balance
+  Druid presets to "Pre-Raid BiS" (the tool failed with "Pre-BiS not found");
+  `SPECS` fixed. Added PALADIN_PROT ("Pre-BiS - Balanced", Armor reference) as
+  tracked-only, like the healers.
+- `Data/SimWeights.lua` regenerated from wowsims/forever ecea46556 (was 0bc8bf0).
+  16 weights moved >10%: Hunter BM/MM Haste 7.1 → 8.4 and RDPS 3.29 → 2.63;
+  Hunter SV DPS 2.93 → 0 and RDPS 1.63 → 0.31; Ret Haste 14.7 → 8.61, Hit
+  32.3 → 28, Crit 16 → 14.3, Int, Spell Power, Spell Piercing down; Prot
+  Warrior Def/Dodge/Parry down about 18%.
+- Causes (simulator log): Ret — 6b4aa4b5e/a761a505e/523c3efee (Unsealed Wrath
+  EPs and P1 BiS updated); Hunter — 2b40d91d6 (haste EP measured with the pet
+  taking it), 77e90b066 (SV turret build has its own haste EP), bbc3e148d (each
+  build loads its weights); Prot Warrior — 2ba0ebcd6/9576f5914 (new BiS gear
+  and Umbrinoth encounter). Not verified beyond commit titles.
+- Game rules checked, no differences: rating per 1%, hit caps (8 / 17),
+  expertise 6.5, off-hand half damage. Health per Stamina is 15 in the
+  simulator (EV-0245); Loot Herald has no comment recording it. No new
+  presets for Mage, Warlock, Holy Paladin, Resto Shaman/Druid.
+- New: a Protection Paladin simulator preset (Dec 29). Not used: it weighs
+  Stamina at 0.3 Armor and Dodge/Parry far above Defense. Owner decides.
+
+**Why** Scheduled twice-monthly simulator review.
+
+**Decisions made** Tracked Prot Paladin only. Did not bump the version or publish.
+
+**Tests run** `bash tools/run-tests.sh`: 1518 Lua + 14 Python pass.
+
+**Last working intention** Owner checks `/lh weights` on Ret/Hunter/Prot Warrior
+in game, merges the PR, and decides on the Prot Paladin preset.

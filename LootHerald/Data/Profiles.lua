@@ -98,7 +98,12 @@ ns.Profiles = {
         -- published sims score threat only. Forever Protection uses Spell
         -- Power as its damage and threat stat (Soulforge set, Nov 17).
         -- Expertise follows Naowh (15.5) and the Protection Warrior sim (17.9).
+        -- The simulator added a Protection Paladin preset on 2026-12-29
+        -- (Pre-BiS - Balanced, Umbrinoth). tools/sim_weights.py tracks it, but
+        -- it is not used: it weighs Stamina at 0.3 Armor, Dodge and Parry far
+        -- above Defense, and no published site agrees yet. Owner to decide.
         { key = "PALADIN_PROT", name = "Protection", tree = 2, role = "TANK",
+          source = "Hand-set (Naowh, Protection Warrior sim); simulator preset tracked, not used",
           weights = { STA = 1.0, DEF = 1.2, ARMOR = 0.05, BLOCKVALUE = 0.45, BLOCK = 7, DODGE = 7, PARRY = 7,
                       SPDMG = 0.8, SPHOLY = 0.8, INT = 0.3, AGI = 0.4, STR = 0.3, HIT = 10, EXPERTISE = 12, CRIT = 4,
                       MP5 = 0.8, DPS = 1.0 } },
